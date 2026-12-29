@@ -1,0 +1,26 @@
+{
+  "format": "Y34",
+  "bytes": 1024,
+  "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
+  "classes": 10,
+  "views": 3,
+  "network": [
+    17,
+    8,
+    8,
+    3
+  ],
+  "sizes": {
+    "header": 3,
+    "contours": 550,
+    "class_features": 210,
+    "shared": 261
+  },
+  "sha256": {
+    "web/neural.py": "0cf2bf92f178a472e81ee9a0bb50b5519ce20bbff5c5a4a6b80356b7599082c2",
+    "web/neural.js": "822aa9399e9512e60f1ded02fc65e0ad62c413227220f6e9bd3cf7249f50c0dc",
+    "web/pcg.js": "3545873c5c479f2a84c3d97d019c5eec32834034107215e4be477ca8ade6557a",
+    "web/png.js": "2c34433cce21b011951877ceb373656ad5ca6710808e50ffb7a48692dcd8a6a0",
+    "neural_model.py": "3d5a358c70a4fd774afaa660cc5be2f6796d2a6a24a4262ea9a96ef4f9c6ca25"
+  }
+}
