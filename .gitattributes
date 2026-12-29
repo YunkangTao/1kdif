@@ -1,0 +1,4 @@
+/weights.txt -text
+*.html text eol=lf
+*.py text eol=lf
+*.json text eol=lf
