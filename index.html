@@ -4,12 +4,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#e8eef5">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-    <title>1KB Diffusion — 1,024-Byte CIFAR-10 Neural Denoiser</title>
-    <meta name="description" content="Explore a tiny 1,024-byte contour-guided neural diffusion model trained on CIFAR-10. Change the seed, switch views, replay up to 64 denoising steps, inspect every byte and export self-contained Python.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>1KB Diffusion · Vector Edition</title>
+    <meta name="description" content="Explore the 1,024-byte vector renderer and analytic color diffusion trained on CIFAR-10. Run offline in your browser or copy the full Python program.">
     <link rel="canonical" href="https://1kdif.fayo.ai/">
-    <meta property="og:title" content="1KB Diffusion — 1,024-Byte CIFAR-10 Neural Denoiser">
-    <meta property="og:description" content="Explore a tiny 1,024-byte contour-guided neural diffusion model trained on CIFAR-10. Change the seed, switch views, replay up to 64 denoising steps, inspect every byte and export self-contained Python.">
+    <meta property="og:title" content="1KB Diffusion · Vector Edition">
+    <meta property="og:description" content="Explore the 1,024-byte vector renderer and analytic color diffusion trained on CIFAR-10. Run offline in your browser or copy the full Python program.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://1kdif.fayo.ai/">
     <meta property="og:site_name" content="1KB Diffusion">
@@ -18,8 +18,8 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="1KB Diffusion: all 10 CIFAR-10 classes generated from a 1,024-byte checkpoint">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="1KB Diffusion — 1,024-Byte CIFAR-10 Neural Denoiser">
-    <meta name="twitter:description" content="Explore a tiny 1,024-byte contour-guided neural diffusion model trained on CIFAR-10. Change the seed, switch views, replay up to 64 denoising steps, inspect every byte and export self-contained Python.">
+    <meta name="twitter:title" content="1KB Diffusion · Vector Edition">
+    <meta name="twitter:description" content="Explore the 1,024-byte vector renderer and analytic color diffusion trained on CIFAR-10. Run offline in your browser or copy the full Python program.">
     <meta name="twitter:image" content="https://1kdif.fayo.ai/og.png">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231a4fd6' d='M1 2h2v1h2v1h1v1h4V4h1V3h2V2h2v10h-2v1h-2v1H5v-1H3v-1H1z'/%3E%3Cpath fill='%23fff' d='M4 7h2v2H4zm6 0h2v2h-2zM7 10h2v1H7z'/%3E%3C/svg%3E">
     <style>
@@ -2026,10 +2026,7 @@ noscript {
   .timeline:has(#tune) #phase { font-size: 11px; padding: 0; border: 0; }
 }
 
-    #openDefault { max-width: min(390px, 92vw); }
-#openDefault .caption { margin: 14px 0 20px; line-height: 1.55; }
-#chooseDefault { width: 100%; }
-</style>
+    </style>
   </head>
   <body id="top">
     <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -2119,7 +2116,7 @@ noscript {
         </nav>
       </div>
       <p>
-        <b>1 KB for all 10 classes.</b> Three views each. One third the size of a raw CIFAR-10 image. <a id="vectorLink" href="vector.html">Vector edition ↗</a>
+        <b>Vector edition.</b> 1,024 bytes of outlines, colors and settings. <a href="neural.html">Neural edition ↗</a>
       </p>
     </header>
     <main class="wrap">
@@ -2143,7 +2140,7 @@ noscript {
                 </button>
               </div>
               <div class="seed-row">
-                <input id="seed" inputmode="numeric" spellcheck="false" required="" maxlength="10" value="42" aria-label="Seed from 0 to 4294967295">
+                <input id="seed" inputmode="numeric" spellcheck="false" required="" maxlength="10" placeholder="Random" aria-label="Seed from 0 to 4294967295">
                 <button id="dice" aria-label="Roll a new seed and generate" title="Roll a new seed and generate">
                   <svg><use href="#i-dice"></use></svg>
                 </button>
@@ -2181,7 +2178,7 @@ noscript {
               <span id="phase" class="mono"></span>
             </div>
             <div class="controls">
-              <button id="tune" aria-haspopup="dialog" aria-label="Sampling settings" title="Sampling settings"><svg><use href="#i-setup"></use></svg><span>Sampling</span></button>
+              
               <button id="play">
                 <svg><use href="#i-play"></use></svg><span>Replay</span>
               </button>
@@ -2201,43 +2198,6 @@ noscript {
           <svg class="chevron"><use href="#i-next"></use></svg>
         </summary>
         <div id="weightBody">
-          <div class="row exchange">
-            <span id="weightStatus" role="status">Using weights.txt</span>
-            <div class="actions">
-              <button id="resetWeights" class="plain" hidden>Restore default</button>
-              <button id="loadWeights" aria-haspopup="dialog">
-                <svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"></path></svg>Load weights
-              </button>
-            </div>
-          </div>
-          <div id="sideBySide" class="row" hidden>
-            <div>
-              <h3>Same seed, new weights</h3>
-              <p id="compareKey" class="caption"></p>
-              <p class="caption">The generator and Python code now use your weights. Reload to return to the original model.</p>
-            </div>
-            <figure><canvas id="before" width="32" height="32"></canvas><figcaption>Default</figcaption></figure>
-            <figure><canvas id="after" width="32" height="32"></canvas><figcaption>Yours</figcaption></figure>
-          </div>
-          <dialog id="replace" aria-labelledby="replaceTitle">
-            <div class="row">
-              <h2 id="replaceTitle">Load weights</h2>
-              <button class="close" aria-label="Close"><svg><use href="#i-close"></use></svg></button>
-            </div>
-            <p class="caption">
-              Use a 1,024-byte Y34 export (.bin or .txt).
-              Files stay in this tab. Loading a file preserves the class, seed and step.
-            </p>
-            <input type="file" id="modelFile" accept=".txt,.bin" hidden>
-            <button id="pickFile">Choose .bin or .txt</button>
-            <label for="pasted">Or paste the 1,024 characters</label>
-            <textarea id="pasted" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the contents of weights.txt"></textarea>
-            <p id="invalidWeights" role="alert" hidden></p>
-            <div class="row">
-              <span id="pasteSize" class="mono">0 / 1,024</span>
-              <button id="applyWeights" class="primary" disabled>Apply weights</button>
-            </div>
-          </dialog>
 
           <div class="row weight-tools">
             <div class="tabs" id="weightTabs">
@@ -2261,7 +2221,7 @@ noscript {
           <div id="byteMap" hidden="">
             <div id="bytes" tabindex="0" role="slider" aria-label="Inspect bytes with arrow keys" aria-valuemin="0" aria-valuemax="1023" aria-valuenow="0"></div>
             <div id="legend">
-              <span>Network</span><span>Class</span><span>Contours</span><span>Header</span>
+              <span>Scales</span><span>Settings</span><span>Colors</span><span>Shapes</span>
             </div>
             <div id="inspection"></div>
             <code id="byteDetail"></code>
@@ -2274,51 +2234,60 @@ noscript {
               <span id="location"></span>
             </div>
             <div id="budget" aria-label="Model storage by field">
-              <span class="shared"><i></i>Shared weights <b>261 B</b></span>
-              <span class="shapes"><i></i>Header <b>3 B</b></span>
-              <span class="colors"><i></i>Contours <b>550 B</b></span>
-              <span class="config"><i></i>Class weights <b>210 B</b></span>
+              <span class="shared"><i></i>Shared scales <b>3 B</b></span>
+              <span class="config"><i></i>Scene settings <b>30 B</b></span>
+              <span class="colors"><i></i>Palette data <b>270 B</b></span>
+              <span class="shapes"><i></i>Commands &amp; points <b>721 B</b></span>
             </div>
             <div id="segments" role="group" aria-label="Class records"></div>
             <div class="detail-body">
               <div class="fields">
                 <div class="row">
-                  <h3>Contour strength</h3>
-                  <span id="parts" class="mono"></span>
+                  <h3>Scene settings</h3>
+                  <span>3 B</span>
                 </div>
-                <div class="row shape-row">
-                  <input id="shape" type="range" min="0" max="100" step="5" value="100" aria-label="Contour strength for the comparison">
+                <div id="scene"></div>
+                <div class="row">
+                  <h3>Color centers</h3>
+                  <span>27 B</span>
                 </div>
+                <div id="palettes"></div>
                 <p class="caption">
-                  Each class has three outlines with 12, 10 and 12 points. Move the slider to see how the denoiser uses the contours.
+                  Each column is one of six color prototypes. From top to bottom, the
+                  swatches represent the upper background, lower background and subject.
                 </p>
-                <button class="plain" id="restore">Restore 100%</button>
               </div>
               <div class="composition">
                 <div class="row">
-                  <h3>Same noise, different conditions</h3>
+                  <h3 id="geometry"></h3>
+                  <span id="geoSize"></span>
                 </div>
                 <div id="layers">
                   <figure>
-                    <canvas id="initial" width="32" height="32"></canvas>
-                    <figcaption>Contours</figcaption>
+                    <canvas id="tile" width="128" height="128"></canvas>
+                    <figcaption>Materials</figcaption>
                   </figure>
                   <figure>
-                    <canvas id="zero" width="32" height="32"></canvas>
-                    <figcaption>No contours</figcaption>
+                    <canvas id="fg" width="32" height="32"></canvas>
+                    <figcaption>Shaded object</figcaption>
                   </figure>
                   <figure>
-                    <canvas id="once" width="32" height="32"></canvas>
-                    <figcaption>First estimate</figcaption>
+                    <canvas id="bg" width="32" height="32"></canvas>
+                    <figcaption>Background</figcaption>
                   </figure>
                   <figure>
                     <canvas id="combined" width="32" height="32"></canvas>
-                    <figcaption id="strengthLabel">8 steps</figcaption>
+                    <figcaption>Composite</figcaption>
                   </figure>
                 </div>
-                <p class="caption">
-                  Only the last preview changes. The main image and Python export stay at full strength.
-                </p>
+                <div class="row shape-row">
+                  <button id="drawPlay" aria-label="Replay drawing commands">
+                    <svg><use href="#i-play"></use></svg>
+                  </button>
+                  <input id="shape" type="range" min="0" step="1" aria-label="Number of drawing commands">
+                  <span id="parts" class="mono"></span>
+                </div>
+                <p class="caption" id="command"></p>
               </div>
             </div>
 
@@ -2339,7 +2308,7 @@ noscript {
             </button>
           </div>
         </div>
-        <div class="run-note"><span id="sizeHint"></span><code>pip install numpy</code><code>python diffusion.py</code></div>
+        <div class="run-note"><span id="sizeHint"></span><code>pip install numpy pillow</code><code>python diffusion.py</code></div>
         <pre id="editor" tabindex="0" aria-label="Complete Python script"></pre>
         <div class="row source-footer">
           <span id="sourceHint"></span>
@@ -2359,34 +2328,7 @@ noscript {
       </footer>
     </main>
 
-    <dialog id="sampling" aria-labelledby="samplingTitle">
-      <div class="row">
-        <h2 id="samplingTitle">Sampling</h2>
-        <button class="close" aria-label="Close"><svg><use href="#i-close"></use></svg></button>
-      </div>
-      <div class="row subhead"><h3>View</h3><span id="previewKey" class="mono"></span></div>
-      <div id="views" role="group" aria-label="View">
-        <button data-view="0" aria-pressed="true"><canvas width="32" height="32"></canvas>Auto</button>
-        <button data-view="-1" aria-pressed="false"><canvas width="32" height="32"></canvas>Side</button>
-        <button data-view="1" aria-pressed="false"><canvas width="32" height="32"></canvas>Front</button>
-        <button data-view="2" aria-pressed="false"><canvas width="32" height="32"></canvas>Alt</button>
-      </div>
-      <h3 class="subhead">Denoising steps</h3>
-      <div id="counts" role="group" aria-label="Denoising steps">
-        <button aria-pressed="true">8</button><button>16</button><button>32</button><button>64</button>
-      </div>
-      <div class="row subhead">
-        <label for="eta">Extra noise</label>
-        <output class="mono" id="etaValue" for="eta">0%</output>
-      </div>
-      <input id="eta" type="range" min="0" max="100" value="0">
-      <p class="caption">Auto lets the noise choose a view. Extra noise can change that choice or add grain. A fixed seed reproduces every step.</p>
-      <div class="row">
-        <button id="defaults" class="plain">Reset to defaults</button>
-        <button id="apply" class="primary">Apply</button>
-      </div>
-    </dialog>
-
+    
     <dialog id="contactSheet" aria-labelledby="compareTitle">
       <div class="row">
         <h2 id="compareTitle">Compare seeds</h2>
@@ -2409,41 +2351,33 @@ noscript {
         </button>
       </div>
       <div class="guide">
-        <h3>One third of an image</h3>
-        <p>One raw 32 × 32 RGB image takes 3,072 bytes. The checkpoint for all ten
-          classes takes <b>1,024 bytes</b>. The Python sampler adds 4,992 bytes of
-          source code. The page, runtime and libraries are separate.</p>
-        <h3>What is in the string?</h3>
-        <p>The 1,024 ASCII characters contain 471 bytes of learned weights, 550 bytes of
-          contour coordinates and a three-byte Y34 header. Each character holds six bits.
-          Packing the symbols together would take 768 bytes.</p>
-        <h3>Where does the shape come from?</h3>
-        <p>Each class starts with three hand-drawn sketches. Training adjusts individual points. Two sketches have 12 points each. The front
-          view mirrors ten points. These guide the pose and place details like wheels and
-          eyes. In <b>Weights</b>, turn the contours down to test what the network
-          can do without them.</p>
-        <h3>What changes with the seed?</h3>
-        <p>Each seed gives 3,072 Gaussian values. Each class reads a different mix of
-          them to choose a view, alter the silhouette and vary the lighting. At every
-          step, a 240-parameter network predicts RGB using the noisy pixels, nearby
-          colors, class features, contours and noise level. It shares those weights
-          across all pixels and all ten classes.</p>
-        <h3>Does more noise help?</h3>
-        <p>Try <b>Sampling</b> to change the view, number of steps or noise added
-          during sampling. Extra noise can change the view, but can also blur edges
-          or add grain. Compare consecutive seeds to see how often poses repeat.</p>
-        <h3>How was it trained?</h3>
-        <p>Training uses real CIFAR-10 images, synthetic guides, a larger CIFAR-10
-          denoiser, a patch discriminator, ResNet-18 and a DINOv3 training probe. The <a href="vector.html">vector edition</a> has a separate evaluation. The browser
-          needs no training images or teacher network.</p>
-        <h3>Try your own weights</h3>
-        <p>Choose <b>Weights → Load weights</b> and select a matching Y34 .bin or .txt file.
-          Your seed stays fixed. The previews and Python code update together.
-          To publish an update, replace <code>weights.txt</code> next to <code>index.html</code> and reload.</p>
+        <h3>What fits in one kilobyte?</h3>
+        <p>
+          This is a vector renderer with analytic latent diffusion. The file stores 721 bytes of shapes, 270 of
+          colors, 30 of scene settings and 3 of color scales. The page and the sampling code
+          take extra space.
+        </p>
+        <h3>Why exactly 1,024 characters?</h3>
+        <p>
+          The inspector uses a custom range coder. The Python file uses 1,368 Base64 characters
+          for the same 1,024 bytes so a standard library call can unpack them.
+        </p>
+        <h3>How does it draw an image?</h3>
+        <p>
+          Only 9 of the 1,497 latent values use class-specific color priors during DDIM.
+          The other 1,488 share a fixed prior. They vary pose and texture. The renderer
+          draws the stored outline, then applies lighting, color and texture.
+        </p>
+        <h3>Why do some samples look alike?</h3>
+        <p>
+          Each class starts from a hand-drawn layout. Training on CIFAR-10 adjusts the
+          colors, scene settings and some control points. That makes the silhouettes
+          recognizable, but limits the range of poses.
+        </p>
 
         <h3>How can I reproduce a frame?</h3>
         <p>
-          Run <code>pip install numpy</code> once.
+          Run <code>pip install numpy pillow</code> once.
           Choose <b>Copy all</b> and save as <code>diffusion.py</code>, or download it.
           Run <code>python diffusion.py</code> to verify the selected frame and save
           <code>sample.png</code>. The file includes the weights, class, seed and step.
@@ -2458,6 +2392,37 @@ noscript {
         </button>
       </div>
       
+  <section class="metrics" id="evaluation">
+    <p class="caption">How often did the classifier predict the requested class? Both saw the same 1,000 images per class, with no filtering.</p>
+    <div class="result-cards"><div class="result-stat"><span>ResNet-18</span><strong>99.09%</strong><small>9,909 of 10,000 generated images matched</small></div><div class="result-stat"><span>DINOv2 ViT-g/14</span><strong>97.35%</strong><small>9,735 of 10,000 generated images matched</small></div></div>
+    <p class="caption">ResNet-18 helped select these weights. Its score measures agreement with that classifier on fresh seeds. DINOv2 is an independent check with a frozen encoder and a linear classifier trained on 50,000 real CIFAR-10 images. High agreement alone cannot establish realism or variety.</p>
+    <details>
+      <summary>Per-class scores and test setup</summary>
+      <div class="score-detail">
+        <table>
+          <thead><tr><th scope="col">Class</th><th scope="col">ResNet-18</th><th scope="col">DINOv2 ViT-g/14</th></tr></thead>
+          <tbody><tr><th scope="row">Airplane</th><td>99.8%</td><td>100.0%</td></tr>
+<tr><th scope="row">Car</th><td>99.8%</td><td>99.5%</td></tr>
+<tr><th scope="row">Bird</th><td>97.9%</td><td>98.1%</td></tr>
+<tr><th scope="row">Cat</th><td>99.3%</td><td>99.5%</td></tr>
+<tr><th scope="row">Deer</th><td>98.6%</td><td>99.8%</td></tr>
+<tr><th scope="row">Dog</th><td>99.8%</td><td>99.1%</td></tr>
+<tr><th scope="row">Frog</th><td>97.9%</td><td>89.1%</td></tr>
+<tr><th scope="row">Horse</th><td>99.1%</td><td>100.0%</td></tr>
+<tr><th scope="row">Ship</th><td>99.1%</td><td>88.6%</td></tr>
+<tr><th scope="row">Truck</th><td>99.6%</td><td>99.8%</td></tr>
+</tbody>
+          <tfoot><tr><th scope="row">Real test set</th><td>94.98%</td><td>99.45%</td></tr></tfoot>
+        </table>
+        <div>
+          <h3>Evaluation protocol</h3>
+          <p>Each class uses a continuous noise stream initialized with seed 63091357 plus its class index. The generator produced 32 × 32 RGB samples in Python. The last row is top-1 accuracy on the 10,000 real test images.</p>
+          <p>The browser contains only the generator and this report. The classifiers ran separately. Their parameters do not count toward the generator’s 1,024 bytes.</p>
+          <p>One pose tends to recur within each class. In a separate ResNet-56 check, average within-class feature variance fell from 4.09 to 2.86 after refinement. We counted 10,000 distinct pixel arrays in the 10,000 samples.</p>
+        </div>
+      </div>
+    </details>
+  </section>
     </dialog>
     <dialog id="magnify" aria-labelledby="zoomTitle">
       <div class="row">
@@ -2474,13 +2439,7 @@ noscript {
       </div>
     </dialog>
     <div id="toast" role="status" aria-live="polite"></div>
-    <dialog id="openDefault" aria-labelledby="defaultTitle" aria-describedby="defaultMessage">
-      <h2 id="defaultTitle">Open weights.txt</h2>
-      <p class="caption" role="status" id="defaultMessage">Choose the weights.txt file next to index.html to run the model offline.</p>
-      <input id="defaultFile" type="file" accept=".txt" hidden>
-      <button class="primary" id="chooseDefault">Choose weights.txt</button>
-    </dialog>
-    <script id="data" data-format="neural" type="text/plain" data-name="weights" data-source="weights.txt"></script>
+    <script id="data" data-format="vector" type="text/plain" data-name="cifar1k-v2" data-sha256="ad33883384e4c25035cff374229bc8bb3383e36fe891ed3fda2ad5404a0bac5d">1,FZCc`dUd4Jcgy~vT0JX9E(Un3fIj(V/A~f(i;UATvqxnQ[rTSV\!o"b'Mg"~g,.94OQ>XW^u(H|$NWtiQhu;|$>9K"-9/hzy)wL]Jb=g}^nG(l_44*Pg:Kf=({7{1=0x&9gYTM|"LC`1-|4|ddB1Mw3rVU~:4z^PSI~CstWt)q?[*w:mJz|TFM.KheCJ{2G"XB)3WU"GK.wSRE7-g9fubwQb\LO'FS=cg?I=HqWC"doT/R5vos<_'Hob<WJoef]D>4AY<^@\51?}Ceh.e:T^]sML4F,YFP56"F(hg,Z'lV;cY~}p$H'JS75\1^L?\|soR&6:2[vQ:nOZUx/w)ttO}?:-K!`-vN)pSLB67E*3&b\X-a&KGhY#U-QNCaEQ1yb0cN{Eke|Ub^9i\G?5Hjhs[tTGfC?t,@"JL%,.<:j?MMj|KXxAA$]=kg5Xzsb}j5./qLwx*BZFFDb%e#X(Ef#UPIhh~{HvJ=6?ER&L"N6C'dx|A^[iCJpMVP&0wJSdtn;^:PeLfXBn+Ka>8~?s{V{TQsIOPz2#oQI^UJW*wwd|D/\A*[v/&v3q%2g5|slBjS<ii@"-,YTBCtJ7T|F98f-&\^1v.L~T_9J~Q6u"k^|LH>S9.[NGuc8X=3D_zRfj$pn$#f@8w&}i^7-wx!'_-@E|:G)Z~gT&rx1a[37q6g$(DVLZp<In]u;TZPpprItv#{Q8v;i;jU_s_pg*P0Xe0c;;{R6.?j3I6"#1FE*T>"iib$(3Rgx([=PxK>G@rA;p.R*:m?Q{1{.4EYOhZ!!YOwhNH{@hG4':/?}\{Z'r*.(z%8gX2{pv.IBwkiHogePF[^BOb9/K+xTthkk@p^yvIV~.>Pd_M;SC:Z|3J;Osh[$}1Gdjv'z--~^>4KtV5%^toHth1q`R`3[9W%6_pCl3:eLI1]b?SS*}S;m#4A?]1oyc:OW:1S!F+7AsG'A,NI{x+L|lNBi:X{!5Q#'/bX))6S9yX4&AN[+C?.%RE!jUOv<>lW"GSa'HZ6QUn]>Jy\+?8)</script>
     <!--
 Compatibility references for the random sampler and integer drawing routines
 
@@ -2549,105 +2508,274 @@ OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 -->
-<script type="text/plain" id="python-template">import struct, zlib, numpy as np  # pip install numpy
+<script type="text/plain" id="python-template"># pip install numpy pillow
+import base64, io, zlib
+import numpy as np
+from PIL import Image, ImageDraw
 WEIGHTS = "__BINARY__"
 LABEL, SEED, STEP = 3, 42, 8
-STEPS, ETA, VIEW = 8, 0, 0
-ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+SIGMA = (16, 8, 4, 2, 1, .5, .25, .125, 0)
+
 def unpack(label):
-    q = np.array([ALPHABET.index(c) for c in WEIGHTS[3:]])
-    row = q[:760].reshape(10,76)[label]
-    bits = (row[:55,None] >> np.arange(5,-1,-1) & 1).ravel()
-    w = (np.stack(divmod(row[55:],8), axis=1).ravel()-4)/3
-    net = np.split((q[760:]-32)/16, [136,144,208,216,240,252])
-    return bits, w, net
+    data = io.BytesIO(base64.b64decode(WEIGHTS))
+    scales = np.array(list(data.read(3)))
+    for _ in range(label + 1):
+        header = int.from_bytes(data.read(3), "little")
+        palette = [d for b in data.read(27) for d in (b&15, b>>4)]
+        parts = []
+        for _ in range(header & 31):
+            tag = data.read(1)[0]
+            n = (2,2,3,4,5,6,7,8,9,10,2,3,4,1,2,1)[tag & 15]
+            parts.append((tag, [divmod(b,16) for b in data.read(n)]))
+    fields = [(header >> k) & mask for k,mask in zip((5,9,12,15,17,20,23),(15,7,7,3,7,7,1))]
+    mu = (np.reshape(palette, (6,3,3)) * [17,8,8] - [128,56,64]) / scales
+    # Rasterize the class outline stored in the weights.
+    tile = Image.new("L", (128,128), 8)
+    pen = ImageDraw.Draw(tile)
+    for tag, points in parts:
+        op, color = tag & 15, tag >> 5
+        for flip in range(1 + (tag >> 4 & 1)):
+            pts = [(8 * (15-x if flip else x) + 4, 8*y+4) for x,y in points]
+            if op < 2:
+                box = np.sort(pts,axis=0).ravel() + [-4,-4,3,3]
+                (pen.ellipse, pen.rectangle)[op](box.tolist(), color)
+            elif op <= 9:
+                pen.polygon(pts, color)
+            elif op in (13,15):
+                r = 5 if op == 13 else 3
+                for x,y in pts:
+                    pen.ellipse((x-r,y-r,x+r-1,y+r-1), color)
+            else:
+                pen.line(pts, color, 3 if op == 14 else 5, "curve")
+    return scales, fields, mu.reshape(6,9), np.asarray(tile)
 
-def contours(bits, width):
-    q = bits.reshape(-1,width) @ (1 << np.arange(width-1,-1,-1))
-    starts = np.flatnonzero(tag := q >> (width-2))
-    ends = np.r_[starts[1:],len(q)] - 1
-    x = ((q>>4 & (15 if width==10 else 7))*(2 if width==10 else 15/7)+.5)[:,None,None]
-    y = (2*(q & 15)+.5)[:,None,None]
-    (nxt := np.arange(1,len(q)+1))[ends] = starts
-    u, v = x[nxt]-x, y[nxt]-y
-    dx, dy = np.arange(32)-x, np.arange(32)[:,None]-y
-    t = ((u*dx+v*dy)/(u*u+v*v+1e-12)).clip(0,1)
-    dist = np.minimum.reduceat(np.hypot(dx-u*t, dy-v*t), starts)
-    cross = ((dy>=0)!=(dy>=v)) & (dx < dy*u/(v+1e-12))
-    inside = np.logical_xor.reduceat(cross, starts)
-    radius = np.choose((ends-starts).clip(0,2), [1.52,.94,.24])
-    mask = (.5+radius[:,None,None]+np.where(inside,dist,-dist)).clip(0,1)
-    return np.dstack([mask[tag[starts]==k].max(0,initial=0) for k in (1,2,3)])
+def generate(label=LABEL, seed=SEED, step=STEP):
+    scales, (h,sky,land,detail,warp,grain,cast), mu, tile = unpack(label)
+    z = np.random.default_rng(seed+label).standard_normal(1497, dtype="f").astype(float)
+    z = z.clip(-3.65, 3.65) * SIGMA[0]
+    # Only the first nine coordinates have class-specific color priors.
+    for s,t in zip(SIGMA[:step], SIGMA[1:]):
+        logits = (mu @ z[:9] - .5 * (mu**2).sum(1)) / (1+s*s)
+        w = np.exp(logits - logits.max())
+        center = np.tanh(z / (1+s*s))
+        center[:9] = w @ mu / w.sum()
+        z += s*(s-t)/(1+s*s) * (center-z)
+    Y,U,V = (z[:9].reshape(3,3) * scales).T
+    U[2], V[2] = .86*U[2]-.12*sum(U[:2]), .92*V[2]-.12*sum(V[:2])
+    V = .82*V - .36*U
+    top,base,body = np.stack([Y+U, Y-.51*U-.19*V, Y+V], 1) + 128
+    a, *maps = np.split(z[9:]/1.55, [12,28,44,69,94,175,464])
+    def resize(q, d):
+        a = np.maximum(0, 1 - abs(np.linspace(0, d-1, 32)[:,None] - np.arange(d)))
+        return a @ q.reshape(d,d) @ a.T
+    fx,fy,c,w,m,f,g = map(resize, maps, (4,4,5,5,9,17,32))
+    y,x = np.mgrid[-15.5:16,-15.5:16] * np.array([.5,.5*np.sign(a[0])])[:,None,None]
+    amp, mix = .09*(warp+2), grain/7
+    u = x + .9*a[4] + amp*(x*(.16*a[1]+.12*a[2])+.135*y*a[3]+fx)
+    v = y + .78*a[6] + amp*(y*(.16*a[1]+.12*a[5])-.1*x*a[3]+fy)
+    tex = .8*w + .78*m + .73*f + .69*g
+    line = (1.7*w + 2.5*m + 2.2*f).mean(1,keepdims=True)
+    rough = 15*tex + 22*np.tanh(4*(c+.42*m+.14*g)) + 9*c
+    high = (1-.55*mix)*rough + 13*mix*line
+    low = (1-.8*mix)*rough + mix*(21*line+10*g)
+    level = y+7.5-h+.85*a[7]+.045*a[8]*x+(.55-.46*mix)*c
+    horizon = (.5+.95*level).clip(0,1)[...,None]
+    bg = (1-horizon)*(top+(.24*(sky+.7)*high+2.5*y)[...,None])
+    bg += horizon*(base+(.24*(land+.7)*low-.85*y)[...,None]) + c[...,None]*[6,-2.1,-6]
+    b, paper = body.clip(38,215), .79*255+.19*top
+    red = [191+35*a[10],76+50*a[10],39+20*a[11]]
+    colors = np.array([.08*base,.42*b,b,.53*b+.47*paper,paper,.41*top+[2,10,22],red,.75*b,b*0])
+    offsets = np.array([[-1,-1,1,1],[-1,1,-1,1]])[:,:,None,None]
+    j,i = np.floor(8*(np.stack([v,u])+8))[:,None].astype(int) + offsets
+    mat = np.pad(tile, 1, constant_values=8)[(j+1).clip(0,129),(i+1).clip(0,129)]
+    fg = colors[mat].mean(0)
+    mask = profile = (mat!=8).mean(0)
+    shade = (tex*(6+5*detail)+11*c)[:,::-1]-3.7*v-1.55*u+9*a[9]
+    fg += (mask*shade)[...,None]*(.13+.0087*np.minimum(fg,255-fg).clip(0,100))
+    lap = -np.diff(np.pad(np.eye(32), ((1,1),(0,0)), mode="edge"), 2, axis=0)
+    for _ in range(3):
+        profile = profile - (lap @ profile + profile @ lap)/5
+    dy,dx = np.gradient(fg.mean(2))
+    ny,nx = np.gradient(profile)
+    fg += (mask*(.28*(dy+.5*dx)+42*(ny+.55*nx)))[...,None]
+    bg[1:] *= 1-.23*cast*mask[:-1,:,None]
+    rgb = fg + (1-mask[...,None])*bg
+    blur = np.eye(32) - .08*lap
+    return (blur @ rgb.transpose(2,0,1) @ blur).transpose(1,2,0).clip(0,255).round().astype("u1")
 
-def condition(bits, w, z, net, noise):
-    axis, k = (np.arange(32)-15.5)/16, np.arange(7)
-    basis = np.cos((axis[:,None]+1)*k*np.pi/2)/(1+k)**.6
-    local = np.einsum("ia,jb,abc->ijc", basis[:,:6], basis[:,:6], noise[:6,:6])
-    h, v = (basis @ w[:28].reshape(4,7).T).reshape(32,2,2).transpose(1,0,2)
-    h, v = h[None], v[:,None]
-    side, half = contours(bits[:120],10), contours(bits[120:210],9)
-    f = np.dstack([h*v*(1+np.tanh(w[40]*z[7:9])), h+v, side, np.maximum(half,half[:,::-1]), contours(bits[210:],10)])
-    (sx,sy,dx,dy), (rx,ry,m,n) = z[[0,1,2,10,11,12]].reshape(2,3) @ net[5].reshape(3,4)/4
-    x = (axis*(1+sx)+dx+(rx*axis+.5*m*(1-axis**2))[:,None])*np.sign(z[3])
-    y = axis[:,None]*(1+sy)+dy+ry*axis+.5*n*(1-axis**2)
-    flow = 0.18*local @ net[5].reshape(3,4)[:,2:] / 4
-    flow += 0.082*np.tanh((h+v)*z[7:9])
-    x, y = ((np.dstack([x,y])+flow)*16+15.5).clip(0,31).transpose(2,0,1)
-    i, j = x.astype(int), y.astype(int)
-    r, t = np.minimum(i+1,31), np.minimum(j+1,31)
-    def mix(a,b,p): return a+(b-a)*(p%1)[...,None]
-    f = mix(mix(f[j,i],f[j,r],x), mix(f[t,i],f[t,r],x), y)
-    ripple, colors = local-noise[0,0], net[6].reshape(3,3)/2
-    f[...,:4] += 0.26*np.dstack([ripple,ripple.mean(2)])
-    style = w[28:31]+z[4:7]@colors+0.41*((light:=local@colors)+light.mean(2,keepdims=True))/2
-    tint = w[31:40].reshape(3,3)*(1+np.tanh(w[41]*z[10]))
-    tint[0] += 1.25*z[9:12]@colors
-    return [np.dstack([f[...,:4],g,style+g@tint]) for g in np.split(f[...,4:],3,axis=2)]
+if __name__ == "__main__":
+    pixels = generate()
+    assert (LABEL, SEED, STEP) != (3, 42, 8) or zlib.crc32(pixels.tobytes()) == 0x00000000
+    Image.fromarray(pixels).save("sample.png")</script>
+<script id="js-codec">
+// One version character and 1,023 base-94 digits form a reversible range code.
+// All ten classes share the same probabilities, calibrated for this file format.
+const Codec = (() => {
+  const LIMIT = 94n ** 1023n;
+  const lengths = [2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 2, 3, 4, 1, 2, 1];
+  const widths = [4, 3, 3, 2, 3, 3, 1];
+  const bell = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2);
+  const freq = (fn, n = 16) =>
+    Array.from({ length: n }, (_, i) => 1 + Math.round(1024 * fn(i)));
 
-def denoise(x, s, fields, net):
-    w, b, v, c, out = net[:5]
-    h = (x-(mean:=0.62*fields[...,7:]))/np.sqrt(1+s*s)
-    pad = np.pad(h, ((1,1),(1,1),(0,0)), mode="edge")
-    local = np.lib.stride_tricks.sliding_window_view(pad,(3,3),(0,1)) @ [1,2,1] @ [1,2,1] / 16
-    h = (h+local)/2
-    inp = np.dstack([fields, h, local, np.full((32,32),(s-1)/(s+1))])
-    r = np.tanh(inp @ w.reshape(8,17).T + b)
-    r += np.tanh(r @ v.reshape(8,8).T + c)
-    return mean+(h+s*(r @ out.reshape(3,8).T))/np.sqrt(1+s*s)
-
-def generate(label=LABEL,seed=SEED,step=STEP,steps=STEPS,eta=ETA,view=VIEW):
-    rng = np.random.Generator(np.random.PCG64(seed))
-    def normal():
-        u, v = rng.random((2,32,32,3))
-        return np.sqrt(-2*np.log1p(-u))*np.cos(2*np.pi*v)
-    bits,w,net = unpack(label)
-    r = np.r_[1,w[:15]]
-    def pool(a): return r @ a.reshape(16,12,16).sum(1)/np.sqrt(12*(r@r))
-    z = pool(x := normal())
-    fields = condition(bits,w,z,net,x)
-    x,p,sigma = 16*x, 16*z[13:], np.r_[np.exp2(np.linspace(4,-3,steps)),0.]
-    for s,t in zip(sigma[:step],sigma[1:]):
-        q = np.exp(4*(p-p.max())/(s*s))
-        pose = np.eye(3)[max(0,view)] if view else q/q.sum()
-        clean = denoise(x,s,np.tensordot(pose,fields,1),net)
-        up = eta*t*np.sqrt(1-(t/s)**2)
-        carry = np.sqrt(max(0,t*t-up*up))/s
-        e = up*normal() if up else np.zeros_like(x)
-        x = clean+(x-clean)*carry+e
-        p = 4*pose+(p-4*pose)*carry+pool(e)[13:]
-    return (128+64*x/np.sqrt(1+sigma[step]**2)).clip(0,255).round().astype("uint8")
-
-def png(rgb):
-    def chunk(tag,data):
-        return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data))
-    head = struct.pack(">IIBBBBB",32,32,8,2,0,0,0)
-    rows = b"".join(b"\0"+row.tobytes() for row in rgb)
-    return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",head)+chunk(b"IDAT",zlib.compress(rows,0))+chunk(b"IEND",b"")
-
-if __name__=="__main__":
-    rgb = generate()
-    assert zlib.crc32(rgb)==0x00000000 or (LABEL,SEED,STEP,STEPS,ETA,VIEW)!=(3, 42, 8, 8, 0, 0)
-    with open("sample.png","wb") as file: file.write(png(rgb))</script>
+  function toText(code) {
+    let digits = "";
+    for (let j = 0; j < 1023; j++) {
+      digits = String.fromCharCode(33 + Number(code % 94n)) + digits;
+      code /= 94n;
+    }
+    return "1" + digits;
+  }
+  function fromText(text) {
+    if (text.length !== 1024 || !/^1[!-~]{1023}$/.test(text))
+      throw Error("Expected 1,024 printable characters starting with version 1.");
+    let value = 0n;
+    for (let i = 1; i < 1024; i++) value = value * 94n + BigInt(text.charCodeAt(i) - 33);
+    return value;
+  }
+  // Encoding and decoding visit the same fields in the same order.
+  function convert(input, measure = false) {
+    let cost = 0;
+    const writing = typeof input !== "string";
+    const bytes = writing ? input : new Uint8Array(1024);
+    if (bytes.length !== 1024) throw Error("Unexpected payload size.");
+    let lo = 0n,
+      span = LIMIT,
+      code = writing ? 0n : fromText(input),
+      bit = 0;
+    function symbol(bits, weights) {
+      if (bit + bits > 8192) throw Error("A field would extend beyond the last byte.");
+      const offset = bit >> 3,
+        shift = bit & 7;
+      bit += bits;
+      const total = BigInt(weights ? weights.reduce((a, b) => a + b, 0) : 1 << bits);
+      const rank = writing ? 0 : Number(((code - lo + 1n) * total - 1n) / span);
+      let val = writing
+        ? ((bytes[offset] | (bytes[offset + 1] << 8)) >>> shift) & ((1 << bits) - 1)
+        : rank;
+      let left = 0;
+      if (weights) {
+        let j = 0;
+        while (writing ? j < val : left + weights[j] <= rank) left += weights[j++];
+        val = j;
+      } else left = val;
+      if (measure) {
+        cost += Math.log2(Number(total) / (weights ? weights[val] : 1));
+        return val;
+      }
+      const begin = (span * BigInt(left)) / total;
+      const end = (span * BigInt(left + (weights ? weights[val] : 1))) / total;
+      lo += begin;
+      span = end - begin;
+      if (span <= 0n) throw Error("This payload exceeds the text budget.");
+      if (!writing) {
+        bytes[offset] |= val << shift;
+        if (shift + bits > 8) bytes[offset + 1] |= val >> (8 - shift);
+      }
+      return val;
+    }
+    for (let i = 0; i < 3; i++) symbol(8);
+    for (let label = 0; label < 10; label++) {
+      const count = symbol(
+        5,
+        freq((j) => bell(j, 21, 2), 32),
+      );
+      widths.forEach((k, i) =>
+        symbol(
+          k,
+          freq(
+            (j) => bell(j, [10, 2, 2, 1, 3.5, 3.5, 0.3][i], [1, 1.5, 1, 1, 0.75, 5, 1][i]),
+            1 << k,
+          ),
+        ),
+      );
+      for (let i = 0; i < 6; i++) {
+        let topU, topV;
+        for (let k = 0; k < 3; k++) {
+          symbol(
+            4,
+            freq((j) => bell(j, [4 + 2 * i, 7, 7][k], [1.7, 3, 1.5][k]) + 0.005),
+          );
+          const u = symbol(
+            4,
+            freq((j) =>
+              k === 0 ? bell(j, 7.5, 1.8) + 0.09 : bell(j, 0.8 * topU + 1.5, 1.5) + 0.035,
+            ),
+          );
+          const v = symbol(
+            4,
+            freq((j) =>
+              k === 0
+                ? bell(j, 14.5 - u, 1.45) + 0.28 * bell(j, 12 - u, 3)
+                : bell(j, 0.42 * topV + 0.58 * (14 - u), 2) + 0.025,
+            ),
+          );
+          if (k === 0) {
+            topU = u;
+            topV = v;
+          }
+        }
+      }
+      let prev = false;
+      for (let k = 0; k < count; k++) {
+        const op = symbol(4, [16, 6, 8, 8, 2, 2, 1, 1, 1, 1, 16, 4, 2, 8, 16, 8]);
+        const mirror = symbol(1, k === 0 ? [3, 1] : prev ? [1, 4] : [6, 1]);
+        prev = mirror;
+        symbol(3, [4, 4, 4, 4, 4, 1, 1, 1]);
+        const box = op < 2,
+          poly = op >= 2 && op <= 9;
+        let a, b;
+        // Read x from the high nibble first, then condition y on the stroke direction.
+        for (let t = 0; t < lengths[op]; t++) {
+          let px, py;
+          if (t === 0) {
+            px = (j) =>
+              mirror ? bell(j, 4, 1.7) : box ? bell(j, 4, 3) + 0.21 : bell(j, 8, 4) + 0.1;
+            py = (j) => (poly ? bell(j, 7, 2.4) : bell(j, 7.8, 3.1));
+          } else if (box) {
+            px = (j) =>
+              j > a ? 0.2 + bell(j - a, 2, 1.2) + 0.8 * bell(j + a, 15, 0.6) : 0;
+            py = (j) => (j >= b ? bell(j - b, 2, 1.6) + 0.12 : 0.12 * bell(j - b, 0, 1));
+          } else if (poly) {
+            px = (j) =>
+              bell(j - a, t === 1 ? 2 : t === lengths[op] - 1 ? -1 : 0.5, 2.2) + 0.12;
+            py = (j) =>
+              j !== b || x !== a
+                ? bell(j - b, t === 1 ? -1.6 : 1.2, t === 1 ? 2.7 : 2) +
+                  0.01 +
+                  2 * (j === b)
+                : 0;
+          } else {
+            px = (j) => bell(j - a, 0.7, 1.85) + 0.16 * (j > a);
+            py = (j) =>
+              j !== b || x !== a
+                ? bell(j - b, 1, 1.9) + (1.5 + Math.abs(x - a)) * (j === b) + 0.01
+                : 0;
+          }
+          bit += 4;
+          const x = symbol(4, freq(px));
+          bit -= 8;
+          b = symbol(4, freq(py));
+          bit += 4;
+          a = x;
+        }
+      }
+    }
+    if (bit !== 8192) throw Error("Incomplete payload.");
+    if (measure) return cost;
+    const text = toText(lo + span / 2n);
+    if (!writing && text !== input) throw Error("Non-canonical text.");
+    return writing ? text : bytes;
+  }
+  return {
+    encode: convert,
+    decode: convert,
+    bits: (raw) => convert(raw, true),
+    lengths,
+    widths,
+  };
+})();
+</script>
 <script id="js-pcg">
 // SeedSequence and PCG64 share a stream with NumPy.
 const PCG = (() => {
@@ -2702,447 +2830,561 @@ const PCG = (() => {
   return { create: pcg };
 })();
 </script>
-<script id="js-neural">
-// Six payload bits per character. Every coefficient comes from the supplied string.
-const Codec = (() => {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-  function decode(text) {
-    if (text.length !== 1024 || !text.startsWith("Y34") || !/^[A-Za-z0-9_-]+$/.test(text))
-      throw Error("Invalid model");
-    return Uint8Array.from(text, (c) => alphabet.indexOf(c));
+<script id="js-random">
+// Match the single-image sampler in sample.py. Build the Ziggurat tables at runtime.
+const Random = (() => {
+  const f = Math.fround;
+  const R = 3.654152885361009,
+    M = 2 ** 23;
+  const density = (x) => Math.exp((-x * x) / 2);
+  const area = 0.004928673233974655;
+  const x = new Float64Array(256),
+    threshold = new Uint32Array(256);
+  const size = new Float32Array(256),
+    height = new Float32Array(256);
+  x[0] = area / density(R);
+  x[255] = R;
+  for (let i = 254; i >= 1; i--)
+    x[i] = Math.sqrt(-2 * Math.log(area / x[i + 1] + density(x[i + 1])));
+  for (let i = 0; i < 256; i++) {
+    threshold[i] = i === 1 ? 0 : Math.floor((M * x[(i + 255) % 256]) / x[i]);
+    size[i] = x[i] / M;
+    height[i] = i === 0 ? 1 : density(x[i]);
   }
-  function encode(raw) {
-    if (raw.length !== 1024 || raw.some((k) => k > 63))
-      throw Error("Invalid six-bit symbol");
-    return Array.from(raw, (k) => alphabet[k]).join("");
-  }
-  return { decode, encode };
-})();
 
-const Engine = (() => {
-  const steps = [16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 0];
-  const names = "airplane automobile bird cat deer dog frog horse ship truck".split(" ");
-  const settings = { count: 8, eta: 0, view: 0 };
-  function configure(count, eta, view) {
-    if (
-      ![8, 16, 32, 64].includes(count) ||
-      !(eta >= 0 && eta <= 1) ||
-      ![-1, 0, 1, 2].includes(view)
-    )
-      throw RangeError("Invalid sampling settings");
-    Object.assign(settings, { count, eta, view });
-    steps.length = 0;
-    for (let i = 0; i < count; i++) steps.push(2 ** (4 - (7 * i) / (count - 1)));
-    steps.push(0);
-  }
-  function points(symbols, width) {
-    let bits = 0,
-      count = 0;
-    const values = [];
-    for (const value of symbols) {
-      bits = (bits << 6) | value;
-      count += 6;
-      if (count >= width) {
-        count -= width;
-        const q = (bits >>> count) & ((1 << width) - 1);
-        const x = width === 10 ? 2 * ((q >>> 4) & 15) : ((q >>> 4) & 7) * (15 / 7);
-        values.push([q >>> (width - 2), x + 0.5, 2 * (q & 15) + 0.5]);
-      }
-    }
-    if (!values[0][0]) throw Error("Missing contour start");
-    return values;
-  }
-  function contours(vertices) {
-    const fields = new Float64Array(3072);
-    for (let first = 0, end; first < vertices.length; first = end) {
-      end = first + 1;
-      while (end < vertices.length && !vertices[end][0]) end++;
-      const channel = vertices[first][0] - 1;
-      const radius = [1.52, 0.94, 0.24][Math.min(2, end - first - 1)];
-      for (let i = 0; i < 1024; ++i) {
-        let inside = false,
-          dist = Infinity;
-        for (let k = first; k < end; ++k) {
-          const [, x, y] = vertices[k],
-            next = vertices[k + 1 === end ? first : k + 1];
-          const u = next[1] - x,
-            v = next[2] - y;
-          const dx = (i & 31) - x,
-            dy = (i >> 5) - y;
-          const t = Math.max(0, Math.min(1, (u * dx + v * dy) / (u * u + v * v + 1e-12)));
-          dist = Math.min(dist, Math.hypot(dx - t * u, dy - t * v));
-          if (dy >= 0 !== dy >= v && dx < (dy * u) / (v + 1e-12)) inside = !inside;
-        }
-        const p = i * 3 + channel;
-        fields[p] = Math.max(
-          fields[p],
-          Math.min(1, 0.5 + radius + (inside ? dist : -dist)),
-        );
-      }
-    }
-    return fields;
-  }
-  function read(bytes) {
-    const net = Float64Array.from(
-      bytes.slice(763),
-      (v, i) => (v - 32) / (i < 240 ? 16 : i < 252 ? 64 : 32),
-    );
-    return names.map((name, label) => {
-      const start = 3 + label * 76;
-      const vertices = [
-        points(bytes.slice(start, start + 20), 10),
-        points(bytes.slice(start + 20, start + 35), 9),
-        points(bytes.slice(start + 35, start + 55), 10),
-      ];
-      const [a, b, c] = vertices.map(contours);
-      const marks = [
-        a,
-        b.map((x, i) => Math.max(x, b[(Math.floor(i / 3) ^ 31) * 3 + (i % 3)])),
-        c,
-      ];
-      const code = new Float64Array(42);
-      for (let i = 0; i < 21; i++) {
-        const value = bytes[start + 55 + i];
-        code[i * 2] = ((value >> 3) - 4) / 3;
-        code[i * 2 + 1] = ((value & 7) - 4) / 3;
-      }
-      return { name, label, start, end: start + 76, code, vertices, marks, net };
-    });
-  }
-  function validate(label, seed, step) {
-    if (!Number.isInteger(label) || label < 0 || label > 9)
-      throw RangeError("Invalid label");
-    if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295)
-      throw RangeError("Invalid seed");
-    if (!Number.isInteger(step) || step < 0 || step > settings.count)
-      throw RangeError("Invalid step");
-  }
-  // Every class has the same starting state for a given seed.
-  function noise(seed) {
-    return normal(PCG.create(seed));
-  }
-  function normal(next) {
-    function uniform() {
-      const lo = next(),
-        hi = next();
-      return (hi * 2097152 + (lo >>> 11)) / 9007199254740992;
-    }
-    const u = Float64Array.from({ length: 3072 }, uniform);
-    return u.map((q) => Math.sqrt(-2 * Math.log1p(-q)) * Math.cos(2 * Math.PI * uniform()));
-  }
-  // Project the noise and the Fourier coordinates once per trajectory.
-  function condition(code, marks, noise, net, hintStrength = 1) {
-    const r = [1, ...code.slice(0, 15)];
-    const norm = Math.sqrt(12 * r.reduce((a, v) => a + v * v, 0));
-    function pool(noise) {
-      const pooled = new Float64Array(16);
-      for (let block = 0; block < 16; block++) {
-        for (let c = 0; c < 16; c++) {
-          let q = 0;
-          for (let j = 0; j < 12; j++) q += noise[192 * block + 16 * j + c];
-          pooled[c] += q * r[block];
-        }
-      }
-      for (let i = 0; i < 16; i++) pooled[i] /= norm;
-      return pooled;
-    }
-    const z = pool(noise);
-    function projectNoise(start, offset, width) {
-      const out = new Float64Array(width);
-      for (let j = 0; j < width; j++)
-        for (let k = 0; k < 3; k++) out[j] += z[start + k] * net[offset + k * width + j];
-      return out;
-    }
-    const [sx, sy, dx, dy] = projectNoise(0, 240, 4);
-    const [rx, ry, m, n] = projectNoise(10, 240, 4);
-    const style = projectNoise(4, 252, 3);
-    const gain = [7, 8].map((j) => 1 + Math.tanh(code[40] * z[j]));
-    const chroma = 1 + Math.tanh(code[41] * z[10]);
-    const G = new Float64Array(32 * 6),
-      object = projectNoise(9, 252, 3);
-    const axes = new Float64Array(32 * 4);
-    for (let i = 0; i < 32; ++i) {
-      const u = (i - 15.5) / 16;
-      for (let k = 0; k < 7; ++k) {
-        const phi = Math.cos(((u + 1) * k * Math.PI) / 2) / (1 + k) ** 0.6;
-        if (k < 6) G[6 * i + k] = phi;
-        for (let j = 0; j < 4; ++j) axes[4 * i + j] += phi * code[7 * j + k];
-      }
-    }
-    const space = new Float64Array(1024 * 13);
-    for (let i = 0; i < 1024; ++i) {
-      for (let j = 0; j < 2; ++j) {
-        const h = axes[4 * (i & 31) + j],
-          v = axes[4 * (i >> 5) + 2 + j];
-        space[13 * i + j] = h * v * gain[j];
-        space[13 * i + 2 + j] = h + v;
-      }
-      for (let k = 0; k < 3; ++k)
-        for (let j = 0; j < 3; ++j)
-          space[13 * i + 4 + 3 * k + j] = marks[k][3 * i + j] * hintStrength;
-    }
-    // Separable cosine projection of a 6 by 6 window of the original noise.
-    const rowProjection = new Float64Array(32 * 6 * 3);
-    for (let y = 0; y < 32; y++)
-      for (let a = 0; a < 6; a++)
-        for (let q = 0; q < 18; q++)
-          rowProjection[18 * y + q] += G[y * 6 + a] * noise[96 * a + q];
-    const light = new Float64Array(3);
-    const output = [
-      new Float64Array(10240),
-      new Float64Array(10240),
-      new Float64Array(10240),
-    ];
-    const f = new Float64Array(13),
-      ripple = new Float64Array(4);
-    const mix = (a, b, t) => a + (b - a) * t;
-    const clip = (x) => Math.min(31, Math.max(0, x * 16 + 15.5));
-    for (let i = 0; i < 1024; ++i) {
-      const u = ((i & 31) - 15.5) / 16,
-        v = ((i >> 5) - 15.5) / 16;
-      let flowX = 0,
-        flowY = 0;
-      light.fill(0);
-      for (let c = 0; c < 3; c++) {
-        let local = 0;
-        for (let q = 0; q < 6; q++)
-          local += rowProjection[(i >> 5) * 18 + q * 3 + c] * G[(i & 31) * 6 + q];
-        ripple[c] = local - noise[c];
-        flowX += local * net[242 + 4 * c];
-        flowY += local * net[243 + 4 * c];
-        for (let j = 0; j < 3; j++) light[j] += local * net[252 + 3 * c + j];
-      }
-      ripple[3] = (ripple[0] + ripple[1] + ripple[2]) / 3;
-      const mean = (light[0] + light[1] + light[2]) / 3;
-      for (let j = 0; j < 3; j++) light[j] = (light[j] + mean) / 2;
-      flowX = 0.18 * flowX + 0.082 * Math.tanh(space[13 * i + 2] * z[7]);
-      flowY = 0.18 * flowY + 0.082 * Math.tanh(space[13 * i + 3] * z[8]);
-      const x = clip(
-        (u * (1 + sx) + dx + rx * v + 0.5 * m * (1 - v * v)) * Math.sign(z[3]) + flowX,
-      );
-      const y = clip(v * (1 + sy) + dy + ry * u + 0.5 * n * (1 - u * u) + flowY);
-      const x0 = Math.floor(x),
-        y0 = Math.floor(y),
-        x1 = Math.min(31, x0 + 1),
-        y1 = Math.min(31, y0 + 1);
-      for (let j = 0; j < 13; ++j) {
-        const a = mix(
-          space[13 * (32 * y0 + x0) + j],
-          space[13 * (32 * y0 + x1) + j],
-          x - x0,
-        );
-        const b = mix(
-          space[13 * (32 * y1 + x0) + j],
-          space[13 * (32 * y1 + x1) + j],
-          x - x0,
-        );
-        f[j] = mix(a, b, y - y0);
-      }
-      for (let mode = 0; mode < 3; mode++) {
-        const row = output[mode],
-          base = 10 * i,
-          offset = 4 + 3 * mode;
-        for (let j = 0; j < 4; j++) row[base + j] = f[j] + 0.26 * ripple[j];
-        for (let j = 0; j < 3; j++) {
-          row[base + 4 + j] = f[offset + j];
-          let tint = 0;
-          for (let k = 0; k < 3; k++) tint += f[offset + k] * code[31 + 3 * k + j];
-          row[base + 7 + j] =
-            code[28 + j] +
-            style[j] +
-            0.41 * light[j] +
-            chroma * tint +
-            1.25 * object[j] * f[offset];
-        }
-      }
-    }
-    return { a: output[0], b: output[1], c: output[2], pose: z.slice(13), pool };
-  }
-  function denoise(x, s, fields, net, blend) {
-    const p = 1 / Math.sqrt(1 + s * s),
-      center = new Float64Array(x.length);
-    for (let j = 0; j < x.length; j++) {
-      const k = 10 * Math.floor(j / 3) + 7 + (j % 3);
-      center[j] =
-        0.62 * (fields.a[k] * blend[0] + fields.b[k] * blend[1] + fields.c[k] * blend[2]);
-    }
-    const h = x.map((v, i) => p * (v - center[i]));
-    const clean = new Float64Array(3072);
-    const input = new Float64Array(17);
-    const a = new Float64Array(8),
-      b = new Float64Array(8);
-    input[16] = (s - 1) / (s + 1);
-    for (let i = 0; i < 1024; i++) {
-      const row = i >> 5,
-        col = i & 31,
-        start = 3 * i;
-      for (let j = 0; j < 10; j++) {
-        const k = 10 * i + j;
-        input[j] = fields.a[k] * blend[0] + fields.b[k] * blend[1] + fields.c[k] * blend[2];
-      }
-      for (let c = 0; c < 3; c++) {
-        let sum = 0;
-        for (let dy = -1; dy <= 1; dy++) {
-          const y = Math.min(31, Math.max(0, row + dy));
-          for (let dx = -1; dx <= 1; dx++) {
-            const j = Math.min(31, Math.max(0, col + dx));
-            sum += (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1) * h[3 * (y * 32 + j) + c];
+  // 256-layer normal Ziggurat, with float32 rounding and a separate tail sampler.
+  function normals(seed, n) {
+    const next = PCG.create(seed),
+      uniform = () => (next() >>> 8) * 2 ** -24;
+    const out = new Float32Array(n);
+    let j = 0;
+    while (j < n) {
+      const word = next(),
+        i = word & 255,
+        mag = word >>> 9;
+      const v = f(mag * size[i]) * (word & 256 ? -1 : 1);
+      if (mag < threshold[i]) out[j++] = v;
+      else if (i) {
+        const h = f(height[i] + f(f(height[i - 1] - height[i]) * uniform()));
+        if (h < density(v)) out[j++] = v;
+      } else {
+        for (;;) {
+          const dx = f(-f(1 / R) * f(Math.log1p(-uniform()))),
+            dy = -f(Math.log1p(-uniform()));
+          if (2 * dy > f(dx * dx)) {
+            out[j++] = f(f(R) + dx) * (mag & 256 ? -1 : 1);
+            break;
           }
         }
-        input[13 + c] = sum / 16;
-        input[10 + c] = 0.5 * (h[start + c] + input[13 + c]);
-      }
-      for (let k = 0; k < 8; k++) {
-        let v = net[136 + k];
-        for (let j = 0; j < 17; j++) v += net[17 * k + j] * input[j];
-        a[k] = Math.tanh(v);
-      }
-      for (let k = 0; k < 8; k++) {
-        let v = net[208 + k];
-        for (let j = 0; j < 8; j++) v += net[144 + 8 * k + j] * a[j];
-        b[k] = a[k] + Math.tanh(v);
-      }
-      for (let k = 0; k < 3; k++) {
-        let v = 0;
-        for (let j = 0; j < 8; j++) v += net[216 + 8 * k + j] * b[j];
-        clean[start + k] = center[start + k] + (input[10 + k] + s * v) * p;
       }
     }
-    return clean;
+    return out;
   }
-  function pixels(x, sigma) {
-    const scale = 64 / Math.sqrt(1 + sigma * sigma);
-    return Uint8ClampedArray.from(x, (q) => 128 + scale * q);
+  return { normals };
+})();
+</script>
+<script id="js-raster">
+// Rasterize a 128 × 128 material map on integer boundaries, without canvas antialiasing.
+const Raster = (() => {
+  const f = Math.fround;
+  function draw(parts, count = parts.length) {
+    const tile = new Uint8Array(128 * 128).fill(8);
+    let mat;
+    function span(y, left, right) {
+      if (y < 0 || y > 127) return;
+      if (left > right) [left, right] = [right, left];
+      if (right >= 0 && left < 128)
+        tile.fill(mat, y * 128 + Math.max(0, left), y * 128 + Math.min(128, right + 1));
+    }
+
+    // Trace one quadrant in doubled coordinates. Pick the smallest algebraic error.
+    function ellipse(l, t, r, b) {
+      const a = r - l,
+        d = b - t;
+      const err = (x, y) => Math.abs(d * d * x * x + a * a * y * y - a * a * d * d);
+      let x = a,
+        y = d % 2;
+      for (;;) {
+        const low = l + (a - x) / 2,
+          high = l + (a + x) / 2;
+        span(t + (d - y) / 2, low, high);
+        if (y) span(t + (d + y) / 2, low, high);
+        if (x === a % 2 && y === d) break;
+        const up = err(x, y + 2),
+          diag = x > 1 ? err(x - 2, y + 2) : Infinity,
+          left = x > 1 ? err(x - 2, y) : Infinity;
+        if (Math.min(diag, left) < up) x -= 2;
+        if (left >= Math.min(up, diag)) y += 2;
+      }
+    }
+
+    // Pair scanline intersections and include horizontal edges and vertices.
+    function polygon(points) {
+      const edges = [];
+      let top = 128,
+        bottom = -1;
+      for (let i = 0; i < points.length; i++) {
+        const [x, y] = points[i],
+          [u, v] = points[(i + 1) % points.length];
+        if (y === v) {
+          span(y, x, u);
+          continue;
+        }
+        const a = Math.min(y, v),
+          b = Math.max(y, v),
+          slope = f((u - x) / (v - y));
+        edges.push({ a, b, slope, at: (row) => f(x + f((row - y) * slope)) });
+        top = Math.min(top, a);
+        bottom = Math.max(bottom, b);
+      }
+      for (let y = top; y <= bottom; y++) {
+        const hits = [];
+        for (const [i, e] of edges.entries()) {
+          if (y < e.a || y > e.b) continue;
+          const x = e.at(y);
+          hits.push(x);
+          if (y === e.b && y < bottom) hits.push(x);
+          else if (e.slope && Number.isInteger(x)) {
+            // Fill the boundary of a sharp corner shared by edges of the same slope sign.
+            for (let j = 0; j < i && j < hits.length; j++) {
+              const a = edges[j];
+              if (e.slope * a.slope <= 0 || x !== a.at(y)) continue;
+              if (!((y === e.a && y === a.a) || (y === e.b && y === a.b))) continue;
+              const next = y === bottom ? y - 1 : y + 1,
+                u = e.at(next),
+                v = a.at(next);
+              const right = e.slope > 0;
+              hits[j] =
+                y === e.b
+                  ? right
+                    ? Math.max(u, v) + 1
+                    : Math.min(u, v) - 1
+                  : right
+                    ? Math.min(u, v)
+                    : Math.max(u, v) + 1;
+            }
+          }
+        }
+        hits.sort((a, b) => a - b);
+        for (let i = 1; i < hits.length; i += 2)
+          span(y, Math.floor(hits[i - 1] + 0.5), Math.ceil(hits[i] - 0.5));
+      }
+    }
+
+    function line(points, radius) {
+      for (let i = 1; i < points.length; i++) {
+        const [x, y] = points[i - 1],
+          [u, v] = points[i];
+        const dx = u - x,
+          dy = v - y,
+          len = Math.hypot(dx, dy);
+        if (!len) {
+          span(y, x, x);
+          continue;
+        }
+        // Round the outside of a thick joint about a half-pixel center.
+        if (radius === 2 && i > 1) {
+          const [a, b] = points[i - 2];
+          for (let j = -2; j < 2; j++)
+            for (let k = -2; k < 2; k++) {
+              const m = k + 0.5,
+                n = j + 0.5;
+              if (m * m + n * n > 2.5) continue;
+              if (
+                (x - a) * m + (y - b) * n >= -Math.abs(x - a) / 4 &&
+                dx * m + dy * n <= Math.abs(dx) / 4
+              )
+                span(y + j, x + k, x + k);
+            }
+        }
+        const round = (n) => Math.sign(n) * Math.ceil((Math.abs(n) * radius) / len - 0.5);
+        const ox = -round(dy),
+          oy = round(dx);
+        polygon([
+          [x + ox, y + oy],
+          [u + ox, v + oy],
+          [u - ox, v - oy],
+          [x - ox, y - oy],
+        ]);
+      }
+    }
+    for (const part of parts.slice(0, count)) {
+      const { op, points, mirror } = part;
+      mat = part.mat;
+      for (let flip = 0; flip <= Number(mirror); flip++) {
+        const pts = points.map(([x, y]) => [(flip ? 15 - x : x) * 8 + 4, y * 8 + 4]);
+        const [x, y] = pts[0];
+        if (op < 2) {
+          const [u, v] = pts[1],
+            l = Math.min(x, u) - 4,
+            r = Math.max(x, u) + 3,
+            t = Math.min(y, v) - 4,
+            b = Math.max(y, v) + 3;
+          if (op === 0) ellipse(l, t, r, b);
+          else for (let j = t; j <= b; j++) span(j, l, r);
+        } else if (op <= 9) polygon(pts);
+        else if (op <= 12 || op === 14) line(pts, op === 14 ? 1 : 2);
+        else {
+          const r = op === 15 ? 3 : 5;
+          ellipse(x - r, y - r, x + r - 1, y + r - 1);
+        }
+      }
+    }
+    return tile;
   }
-  function sample(
-    model,
-    seed,
-    step = settings.count,
-    strength = 1,
-    hintStrength = strength,
-  ) {
-    validate(model.label, seed, step);
-    const next = PCG.create(seed),
-      z = normal(next);
-    const cond = condition(
-      strength === 1 ? model.code : model.code.map((x) => x * strength),
-      model.marks,
-      z,
-      model.net,
-      hintStrength,
-    );
-    let x = z.map((e) => steps[0] * e),
-      p = cond.pose.map((v) => v * steps[0]);
-    const frames = [{ rgb: pixels(x, steps[0]) }];
-    for (let i = 0; i < step; i++) {
-      const s = steps[i],
-        t = steps[i + 1];
-      const top = Math.max(...p),
-        view = settings.view;
-      const q = p.map((v) => Math.exp((4 * (v - top)) / (s * s)));
-      const total = q[0] + q[1] + q[2];
-      const blend = q.map((v, k) => (view ? Number(k === Math.max(0, view)) : v / total));
-      const pose = [-1, 1, 2][blend.indexOf(Math.max(...blend))];
-      const clean = denoise(x, s, cond, model.net, blend);
-      const up = settings.eta * t * Math.sqrt(1 - (t / s) ** 2);
-      const carry = Math.sqrt(Math.max(0, t * t - up * up)) / s;
-      const extra = up ? normal(next) : null;
-      const shift = extra ? cond.pool(extra) : null;
-      p = p.map(
-        (v, j) =>
-          4 * blend[j] + (v - 4 * blend[j]) * carry + (extra ? up * shift[13 + j] : 0),
+  return { draw };
+})();
+</script>
+<script id="js-engine">
+// A class record and an integer seed determine every intermediate state.
+const Engine = (() => {
+  const steps = [16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 0];
+  const dims = 1497;
+  const names = [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck",
+  ];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function read(bytes) {
+    if (bytes.length !== 1024) throw Error("Expected 1,024 bytes.");
+    const std = bytes.slice(0, 3);
+    if (std.includes(0)) throw Error("Each color scale must be positive.");
+    let p = 3;
+    const records = names.map((name, label) => {
+      const start = p;
+      let header = bytes[p] | (bytes[p + 1] << 8) | (bytes[p + 2] << 16);
+      const count = header & 31;
+      header >>>= 5;
+      const config = Codec.widths.map((n) => {
+        const v = header & ((1 << n) - 1);
+        header >>>= n;
+        return v;
+      });
+      p += 3;
+      const colors = Array.from({ length: 6 }, (_, i) =>
+        Array.from({ length: 9 }, (_, j) => {
+          const k = 9 * i + j;
+          return (bytes[p + (k >> 1)] >> ((k & 1) * 4)) & 15;
+        }),
       );
-      for (let k = 0; k < x.length; k++)
-        x[k] = clean[k] + (x[k] - clean[k]) * carry + (extra ? up * extra[k] : 0);
-      frames.push({ rgb: pixels(x, t), clean, pose });
+      p += 27;
+      const parts = Array.from({ length: count }, () => {
+        const offset = p,
+          tag = bytes[p++],
+          op = tag & 15;
+        const points = Array.from({ length: Codec.lengths[op] }, () => {
+          const v = bytes[p++];
+          return [v >> 4, v & 15];
+        });
+        return { offset, op, mirror: !!(tag & 16), mat: tag >> 5, points };
+      });
+      if (!count || p > bytes.length) throw Error("Invalid class record.");
+      return { start, end: p, label, name, std, config, colors, parts };
+    });
+    if (p !== bytes.length) throw Error("Trailing bytes after the last class.");
+    return records;
+  }
+  function validate(label, seed, step) {
+    if (!Number.isInteger(label) || label < 0 || label >= names.length)
+      throw RangeError("Invalid class");
+    if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295)
+      throw RangeError("Invalid seed");
+    if (!Number.isInteger(step) || step < 0 || step >= steps.length)
+      throw RangeError("Invalid step");
+  }
+
+  // Standardize the six color prototypes once for each sample.
+  function prior({ std, colors }) {
+    const mu = colors.map((row) =>
+      Float64Array.from(row, (v, j) => {
+        const k = j % 3;
+        return ((v - [0, 7, 8][k]) * [17, 8, 8][k]) / std[k] - (k === 0 ? 128 : 0) / std[k];
+      }),
+    );
+    const bias = mu.map((row) => -0.5 * row.reduce((sum, v) => sum + v * v, 0));
+    return { mu, bias };
+  }
+
+  // One VE-DDIM step, updating the latent vector in place.
+  function denoise(z, { mu, bias }, i) {
+    const s = steps[i],
+      t = steps[i + 1];
+    const v = 1 + s * s;
+    const rate = (s * (s - t)) / v;
+    // Posterior probabilities for the six color prototypes.
+    const logits = mu.map(
+      (row, k) => (row.reduce((sum, w, j) => sum + w * z[j], 0) + bias[k]) / v,
+    );
+    const max = Math.max(...logits);
+    const p = logits.map((x) => Math.exp(x - max));
+    const total = p.reduce((a, b) => a + b);
+    const weights = p.map((h) => h / total);
+    // The other 1,488 values follow a symmetric two-mode prior.
+    for (let j = 0; j < z.length; j++) {
+      const center =
+        j < 9 ? weights.reduce((sum, w, k) => sum + mu[k][j] * w, 0) : Math.tanh(z[j] / v);
+      z[j] += rate * (center - z[j]);
     }
-    return { frames, cond };
+  }
+
+  // The timeline keeps all nine states. The standalone sampler needs only one.
+  function initial(model, seed) {
+    const noise = Random.normals(seed + model.label, dims);
+    return Float64Array.from(noise, (x) => clamp(x, -3.65, 3.65) * steps[0]);
+  }
+  function trajectory(model, seed) {
+    const params = prior(model);
+    const z = initial(model, seed);
+    const history = [z.slice()];
+    for (let i = 0; i < steps.length - 1; i++) {
+      denoise(z, params, i);
+      history.push(z.slice());
+    }
+    return history;
+  }
+
+  // Interpolate across x first, then y. Align both endpoints with the output.
+  function resize(values, n) {
+    if (n === 32) return values;
+    const a = new Float64Array(n * 32),
+      b = new Float64Array(1024);
+    const lerp = (x, y, t) => x * (1 - t) + y * t;
+    for (let p = 0; p < 32; p++) {
+      const pos = (p * (n - 1)) / 31,
+        i = Math.floor(pos),
+        j = Math.min(i + 1, n - 1),
+        t = pos - i;
+      for (let y = 0; y < n; y++)
+        a[y * 32 + p] = lerp(values[y * n + i], values[y * n + j], t);
+    }
+    for (let p = 0; p < 32; p++) {
+      const pos = (p * (n - 1)) / 31,
+        i = Math.floor(pos),
+        j = Math.min(i + 1, n - 1),
+        t = pos - i;
+      for (let x = 0; x < 32; x++) b[p * 32 + x] = lerp(a[i * 32 + x], a[j * 32 + x], t);
+    }
+    return b;
+  }
+  function tones(z, std) {
+    const yuv = z.slice(0, 9).map((v, i) => v * std[i % 3]);
+    yuv[7] = 0.86 * yuv[7] - 0.12 * (yuv[1] + yuv[4]);
+    yuv[8] = 0.92 * yuv[8] - 0.12 * (yuv[2] + yuv[5]);
+    return [0, 3, 6].map((i) => {
+      const y = yuv[i],
+        u = yuv[i + 1],
+        v = 0.82 * yuv[i + 2] - 0.36 * u;
+      return Float64Array.of(y + u + 128, y - 0.51 * u - 0.19 * v + 128, y + v + 128);
+    });
+  }
+  function makePalette(top, bottom, body, a) {
+    const paper = top.map((x) => 255 * 0.79 + 0.19 * x);
+    const accent = Float64Array.of(191 + 35 * a[10], 76 + 50 * a[10], 39 + 20 * a[11]);
+    return [
+      bottom.map((x) => 0.08 * x),
+      body.map((x) => 0.42 * x),
+      body,
+      body.map((x, k) => 0.53 * x + 0.47 * paper[k]),
+      paper,
+      top.map((x, k) => 0.41 * x + [2, 10, 22][k]),
+      accent,
+      body.map((x) => 0.75 * x),
+      new Float64Array(3),
+    ];
+  }
+
+  function decode(model, z) {
+    const [h, sky, ground, detail, jitter, aniso, cast] = model.config;
+    const [top, bottom, body] = tones(z, model.std);
+    const a = z.slice(9).map((q) => q / 1.55);
+    const palette = makePalette(
+      top,
+      bottom,
+      body.map((q) => clamp(q, 38, 215)),
+      a,
+    );
+    let pos = 12;
+    function field(d) {
+      const start = pos;
+      pos += d * d;
+      return resize(a.subarray(start, pos), d);
+    }
+    const fx = field(4),
+      fy = field(4),
+      cloud = field(5),
+      wide = field(5),
+      medium = field(9),
+      fine = field(17),
+      grain = field(32);
+    const amp = (jitter + 2) * 0.09,
+      mix = aniso / 7;
+    const zoom = (i) => 1 + amp * (0.16 * a[1] + 0.12 * a[i]);
+    const scaleX = zoom(2),
+      scaleY = zoom(5),
+      leanX = 0.135 * amp * a[3],
+      leanY = 0.1 * amp * a[3];
+    const u = new Float64Array(1024),
+      v = new Float64Array(1024);
+    const texture = new Float64Array(1024),
+      shade = new Float64Array(1024);
+    const bg = new Float64Array(3072);
+    for (let row = 0; row < 32; row++) {
+      const y = (row - 15.5) * 0.5;
+      const mean = (field) =>
+        field.subarray(row * 32, row * 32 + 32).reduce((s, v) => s + v, 0) / 32;
+      const line = 1.7 * mean(wide) + 2.5 * mean(medium) + 2.2 * mean(fine);
+      for (let col = 0; col < 32; col++) {
+        const p = row * 32 + col,
+          x = Math.sign(a[0]) * (col - 15.5) * 0.5;
+        u[p] = x * scaleX + y * leanX + 0.9 * a[4] + amp * fx[p];
+        v[p] = y * scaleY - x * leanY + 0.78 * a[6] + amp * fy[p];
+        const w = wide[p],
+          m = medium[p],
+          g = grain[p],
+          c = cloud[p];
+        const tex = 0.8 * w + 0.78 * m + 0.73 * fine[p] + 0.69 * g;
+        texture[p] = tex * (6 + 5 * detail) + c * 11;
+        const cut = 22 * Math.tanh(4 * (c + 0.42 * m + 0.14 * g));
+        const rough = tex * 15 + cut + 9 * c;
+        const upper = (1 - 0.55 * mix) * rough + 13 * mix * line;
+        const lower = (1 - 0.8 * mix) * rough + mix * (21 * line + 10 * g);
+        const level =
+          y + 7.5 - h + 0.85 * a[7] + 0.045 * a[8] * x + (0.55 - 0.46 * mix) * c;
+        const horizon = clamp(0.5 + level * 0.95, 0, 1);
+        const skyLum = (sky + 0.7) * 0.24 * upper + 2.5 * y,
+          landLum = (ground + 0.7) * 0.24 * lower - 0.85 * y;
+        for (let k = 0; k < 3; k++) {
+          const up = (1 - horizon) * (top[k] + skyLum);
+          const down = horizon * (bottom[k] + landLum);
+          bg[p * 3 + k] = up + down + 6 * ([1, -0.35, -1][k] * c);
+        }
+      }
+    }
+    for (let p = 0; p < 1024; p++) {
+      shade[p] = texture[p ^ 31] + (-3.7 * v[p] - 1.55 * u[p]) + 9 * a[9];
+    }
+    return { u, v, palette, bg, shade, cast };
+  }
+
+  const left = (p) => ((p & 31) === 0 ? p : p - 1),
+    right = (p) => ((p & 31) === 31 ? p : p + 1);
+  const up = (p) => (p < 32 ? p : p - 32),
+    down = (p) => (p >= 992 ? p : p + 32);
+  function gradient(values, p, xWeight) {
+    const dx = (values[right(p)] - values[left(p)]) / (right(p) - left(p));
+    const dy = (values[down(p)] - values[up(p)]) / ((down(p) - up(p)) / 32);
+    return dy + xWeight * dx;
+  }
+  function compose(tile, { u, v, palette, bg, shade, cast }) {
+    const mask = new Float64Array(1024),
+      light = new Float64Array(1024);
+    const fg = new Float64Array(3072);
+    for (let p = 0; p < 1024; p++) {
+      const x = (8 + u[p]) * 8,
+        y = (8 + v[p]) * 8;
+      for (let dy = -1; dy <= 1; dy += 2)
+        for (let dx = -1; dx <= 1; dx += 2) {
+          const i = Math.floor(x + dx),
+            j = Math.floor(y + dy);
+          if (i >= 0 && i < 128 && j >= 0 && j < 128) {
+            const mat = tile[j * 128 + i];
+            if (mat !== 8) {
+              mask[p] += 0.25;
+              for (let k = 0; k < 3; k++) fg[p * 3 + k] += 0.25 * palette[mat][k];
+            }
+          }
+        }
+      for (let k = 0; k < 3; k++) {
+        const i = p * 3 + k,
+          b = fg[i],
+          gain = clamp(Math.min(b, 255 - b), 0, 100);
+        fg[i] += shade[p] * (0.13 + (0.87 * gain) / 100) * mask[p];
+      }
+      const i = p * 3;
+      light[p] = (fg[i] + fg[i + 1] + fg[i + 2]) / 3;
+    }
+    let profile = mask;
+    for (let j = 0; j < 3; j++) {
+      profile = profile.map(
+        (q, p) =>
+          0.2 *
+          (q + profile[up(p)] + profile[down(p)] + profile[left(p)] + profile[right(p)]),
+      );
+    }
+    const mixed = new Float64Array(3072);
+    for (let p = 0; p < 1024; p++) {
+      const side = 0.28 * gradient(light, p, 0.5) + 42 * gradient(profile, p, 0.55);
+      const shadow = cast && p >= 32 ? 1 - 0.23 * mask[p - 32] : 1;
+      for (let k = 0; k < 3; k++) {
+        const i = 3 * p + k;
+        fg[i] += side * mask[p];
+        mixed[i] = fg[i] + (1 - mask[p]) * (bg[i] * shadow);
+      }
+    }
+    function blur(src, lo, hi) {
+      const out = new Float64Array(3072);
+      for (let p = 0; p < 1024; p++)
+        for (let c = 0; c < 3; c++) {
+          out[p * 3 + c] =
+            0.84 * src[p * 3 + c] + 0.08 * (src[lo(p) * 3 + c] + src[hi(p) * 3 + c]);
+        }
+      return out;
+    }
+    const rgb = new Uint8ClampedArray(blur(blur(mixed, up, down), left, right));
+    return { rgb, mask, fg };
+  }
+  function sample(model, seed, all = true) {
+    const tile = Raster.draw(model.parts);
+    const latents = trajectory(model, seed);
+    const frames = (all ? latents : latents.slice(-1)).map((z) => {
+      const state = decode(model, z);
+      const { rgb, mask, fg } = compose(tile, state);
+      return { rgb, mask, fg, bg: state.bg, palette: state.palette, z };
+    });
+    return { tile, frames };
   }
   return {
-    steps,
-    settings,
-    configure,
-    names,
-    read,
+    initial,
     validate,
-    noise,
-    condition,
+    read,
+    prior,
     denoise,
-    pixels,
     sample,
+    trajectory,
+    tones,
+    decode,
+    compose,
+    steps,
+    dims,
   };
 })();
-function createSampler(text) {
-  const bytes = Codec.decode(text);
+</script>
+<script id="js-generate">
+function createSampler(textWeights) {
+  const bytes = Codec.decode(textWeights);
   const models = Engine.read(bytes);
-  function generate(label = 3, seed = 42, step = Engine.settings.count) {
+  function generate(label = 3, seed = 42, step = 8) {
     Engine.validate(label, seed, step);
-    return Engine.sample(models[label], seed, step).frames[step].rgb;
+    const model = models[label];
+    const prior = Engine.prior(model);
+    const z = Engine.initial(model, seed);
+    for (let i = 0; i < step; i++) {
+      Engine.denoise(z, prior, i);
+    }
+    const shape = Raster.draw(model.parts);
+    const scene = Engine.decode(model, z);
+    return Engine.compose(shape, scene).rgb;
   }
   return { bytes, models, generate };
-}
-</script>
-<script id="js-import">
-// Import data only. Never execute a checkpoint or send the file off the device.
-function weightControls({ $, stop, pause, replace, original }) {
-  const modal = $("replace"),
-    input = $("modelFile"),
-    paste = $("pasted");
-  const error = $("invalidWeights"),
-    apply = $("applyWeights");
-  let busy = false;
-  function count() {
-    const n = paste.value.trim().length;
-    $("pasteSize").textContent = n.toLocaleString("en-US") + " / 1,024";
-    apply.disabled = !n || busy;
-  }
-  async function load(read) {
-    if (busy) return;
-    busy = true;
-    $("pickFile").disabled = apply.disabled = true;
-    error.hidden = true;
-    try {
-      const next = await read();
-      Codec.decode(next);
-      await replace(next);
-      modal.close();
-    } catch (e) {
-      error.hidden = false;
-      error.textContent =
-        "Could not load weights. Select a compatible Y34 checkpoint with 1,024 bytes or paste the complete 1,024-character text export.";
-    } finally {
-      busy = false;
-      $("pickFile").disabled = false;
-      count();
-    }
-  }
-  $("loadWeights").onclick = () => {
-    stop();
-    pause();
-    paste.value = "";
-    error.hidden = true;
-    count();
-    modal.showModal();
-  };
-  $("resetWeights").onclick = () => replace(original);
-  $("pickFile").onclick = () => input.click();
-  paste.oninput = () => {
-    error.hidden = true;
-    count();
-  };
-  apply.onclick = () => load(() => paste.value.trim());
-  input.onchange = () => {
-    const file = input.files[0];
-    input.value = "";
-    if (!file) return;
-    load(async () => {
-      if (file.size > 1026 || file.size < 1024) throw Error("Wrong size");
-      if (/\.bin$/i.test(file.name))
-        return Codec.encode(new Uint8Array(await file.arrayBuffer()));
-      if (!/\.txt$/i.test(file.name)) throw Error("Wrong format");
-      return (await file.text()).trim();
-    });
-  };
 }
 </script>
 <script id="js-png">
@@ -3318,95 +3560,166 @@ const Source = (() => {
   return { init, update, setWeights };
 })();
 </script>
-<script id="js-neural-inspector">
-// Run ablations locally, separate from the selected frame and its Python export.
-function makeInspector({ $, paint, range, labels, stop, state }) {
-  let previous, queued;
-  function describe(m, v, i) {
-    if (i < 3) return ["shapes", "Header", "Format Y34"];
-    if (m) {
-      const offset = i - m.start;
-      if (offset < 55) {
-        const id = offset < 20 ? 0 : offset < 35 ? 1 : 2;
-        const name = ["Side", "Front", "Alt"][id];
-        const j = Math.floor(((offset - [0, 20, 35][id]) * 6) / (id === 1 ? 9 : 10));
-        const [kind, x, y] = m.vertices[id][j];
-        const details =
-          (kind ? "Start " + "ABC"[kind - 1] : "Continue") +
-          " · (" +
-          +x.toFixed(2) +
-          ", " +
-          y +
-          ")";
-        return ["colors", name + " point " + (j + 1), details];
-      }
-      const pair = [v >> 3, v & 7].map((q) => Number(((q - 4) / 3).toFixed(3)));
-      const name =
-        offset < 62 ? "X projection" : offset < 69 ? "Y projection" : "Appearance";
-      return ["config", name, "Pair " + (offset - 55) + " = (" + pair.join(", ") + ")"];
+<script id="js-vector-inspector">
+function makeInspector({ $, paint, range, icon, element, labels, stop, state }) {
+  let shapeId;
+  const fieldNames = {
+    shared: "Scales",
+    config: "Scene",
+    colors: "Color",
+    shapes: "Shape",
+  };
+  const fields = ["Horizon", "Sky", "Ground", "Detail", "Warp", "Grain", "Shadow"];
+  function stopDrawing() {
+    clearInterval(shapeId);
+    shapeId = null;
+    icon("drawPlay", "play");
+    $("drawPlay").setAttribute("aria-label", "Replay drawing commands");
+  }
+  // Replay a prefix of the drawing instructions, keeping the current latent state fixed.
+  function illustrate(count) {
+    const { model, run, step } = state();
+    const frame = run.frames[step],
+      finished = count === model.parts.length;
+    const tile = finished ? run.tile : Raster.draw(model.parts, count);
+    const layers = finished ? frame : Engine.compose(tile, Engine.decode(model, frame.z));
+    const mat = new Uint8ClampedArray(tile.length * 3),
+      alpha = new Uint8Array(tile.length);
+    tile.forEach((v, i) => {
+      mat.set(frame.palette[v], i * 3);
+      alpha[i] = v !== 8 ? 1 : 0;
+    });
+    const foreground = layers.fg.map((v, i) => v / (layers.mask[Math.floor(i / 3)] || 1));
+    paint($("tile"), mat, alpha);
+    paint($("bg"), frame.bg);
+    paint($("fg"), foreground, layers.mask);
+    paint($("combined"), layers.rgb);
+    range($("shape"), count);
+    $("parts").textContent = count + " / " + model.parts.length;
+    const last = model.parts[count - 1];
+    if (last) {
+      const op =
+        ["Ellipse", "Rectangle"][last.op] ||
+        (last.op <= 9
+          ? "Polygon"
+          : last.op <= 12
+            ? "Stroke"
+            : last.op === 14
+              ? "Thin stroke"
+              : "Dot");
+      $("command").textContent =
+        "#" +
+        count +
+        " · " +
+        op +
+        (last.mirror ? " + mirror" : "") +
+        " · material " +
+        last.mat +
+        " · points " +
+        last.points.map((p) => "(" + p.join(", ") + ")").join(" ");
+    } else
+      $("command").textContent =
+        "Only the background is visible. Move the slider to draw the first shape.";
+  }
+  function drawPlay() {
+    const { model } = state();
+    if (shapeId) {
+      stopDrawing();
+      return;
     }
-    const k = i - 763;
-    const [start, layer, scale] = [
-      [252, "Style projection", 32],
-      [240, "Spatial projection", 64],
-      [216, "RGB prediction", 16],
-      [208, "Residual bias", 16],
-      [144, "Residual layer", 16],
-      [136, "Input bias", 16],
-      [0, "Input layer", 16],
-    ].find(([i]) => k >= i);
-    return ["shared", layer, "Weight " + (k - start) + " = " + (v - 32) / scale];
+    stop();
+    if (+$("shape").value === model.parts.length) illustrate(0);
+    icon("drawPlay", "pause");
+    $("drawPlay").setAttribute("aria-label", "Pause drawing");
+    shapeId = setInterval(() => {
+      const n = +$("shape").value + 1;
+      illustrate(n);
+      if (n === model.parts.length) stopDrawing();
+    }, 190);
   }
-  function pause() {
-    cancelAnimationFrame(queued);
-  }
-  function draw() {
-    const { model, run, seed } = state();
-    if (!run || !$("weights").open) return;
-    const n = run.frames.length - 1;
-    if (previous !== run) {
-      const fields =
-        run.frames[n].pose === 2
-          ? run.cond.c
-          : run.frames[n].pose === 1
-            ? run.cond.b
-            : run.cond.a;
-      const hints = Uint8ClampedArray.from({ length: 3072 }, (_, i) => {
-        const j = ((i / 3) | 0) * 10 + 4;
-        return 235 - 88 * fields[j] - 140 * fields[j + 1] + 62 * fields[j + 2];
-      });
-      paint($("initial"), hints);
-      paint($("zero"), Engine.sample(model, seed, n, 1, 0).frames[n].rgb);
-      paint($("once"), Engine.pixels(run.frames[1].clean, 0));
-      previous = run;
-    }
-    const amount = Number($("shape").value);
-    range($("shape"), amount);
-    $("parts").textContent = amount + "%";
-    $("shape").setAttribute("aria-valuetext", amount + " percent");
-    $("strengthLabel").textContent =
-      n + " steps" + (amount === 100 ? "" : " · " + amount + "%");
-    $("restore").disabled = amount === 100;
-    const result = amount === 100 ? run : Engine.sample(model, seed, n, 1, amount / 100);
-    paint($("combined"), result.frames[n].rgb);
-  }
-  function update() {
-    const { label, start, end } = state().model;
+  function updateFields() {
+    const { model } = state();
+    $("shape").max = model.parts.length;
+    range($("shape"), model.parts.length);
+    const { label, start, end, parts, config, colors, std } = model;
     $("location").textContent =
       labels[label] + " · " + (end - start) + " B · bytes " + start + "–" + (end - 1);
-    range($("shape"), 100);
+    $("geometry").textContent =
+      "Geometry · " +
+      parts.length +
+      " commands / " +
+      (end - start - 30 - parts.length) +
+      " points";
+    $("geoSize").textContent = end - start - 30 + " B";
+    $("scene").replaceChildren(
+      ...config.map((v, i) => {
+        const row = element("div", "", fields[i]);
+        row.append(element("b", "", i === 6 ? (v ? "On" : "Off") : v));
+        return row;
+      }),
+    );
+    $("palettes").replaceChildren(
+      ...colors.map((row, i) => {
+        const group = element("div");
+        const z = row.map(
+          (v, k) =>
+            ((v - [0, 7, 8][k % 3]) * [17, 8, 8][k % 3] - (k % 3 === 0 ? 128 : 0)) /
+            std[k % 3],
+        );
+        Engine.tones(z, std).forEach((rgb, k) => {
+          const swatch = element("i");
+          const color = Array.from(new Uint8ClampedArray(rgb)).join(", ");
+          swatch.title =
+            "Palette " +
+            (i + 1) +
+            " · " +
+            ["upper", "lower", "body"][k] +
+            " · RGB (" +
+            color +
+            ")";
+          swatch.style.backgroundColor = "rgb(" + color + ")";
+          group.append(swatch);
+        });
+        return group;
+      }),
+    );
   }
-  $("shape").oninput = () => {
+  function describe(m, v, i) {
+    const field = !m
+      ? "shared"
+      : i < m.start + 3
+        ? "config"
+        : i < m.start + 30
+          ? "colors"
+          : "shapes";
+    let detail;
+    if (!m) detail = ["Y", "U", "V"][i] + " scale = " + v;
+    else if (field === "config") detail = "Header byte " + (i - m.start + 1) + " of 3";
+    else if (field === "colors") detail = "Nibbles " + (v & 15) + ", " + (v >> 4);
+    else {
+      const op = m.parts.filter((p) => p.offset <= i).length - 1;
+      const part = m.parts[op];
+      detail =
+        part.offset === i
+          ? "Op " + part.op + " / material " + part.mat + (part.mirror ? " / mirror" : "")
+          : "Point (" + (v >> 4) + ", " + (v & 15) + ")";
+    }
+
+    return [field, fieldNames[field], detail];
+  }
+  $("shape").oninput = (e) => {
     stop();
-    pause();
-    queued = requestAnimationFrame(draw);
+    stopDrawing();
+    illustrate(+e.target.value);
   };
-  $("restore").onclick = () => {
-    pause();
-    range($("shape"), 100);
-    draw();
+  $("drawPlay").onclick = drawPlay;
+
+  return {
+    pause: stopDrawing,
+    draw: () => illustrate(+$("shape").value),
+    update: updateFields,
+    describe,
   };
-  return { pause, update, draw, describe };
 }
 </script>
 <script id="js-app">
@@ -3426,9 +3739,9 @@ function makeInspector({ $, paint, range, labels, stop, state }) {
     "Ship",
     "Truck",
   ];
-  const data = $("data");
-  let original = "",
-    text = "",
+  const data = $("data"),
+    original = data.textContent;
+  let text = original,
     builtIn,
     custom = false,
     previous;
@@ -3758,7 +4071,7 @@ function makeInspector({ $, paint, range, labels, stop, state }) {
     ctx.drawImage($("output"), 0, 0, size, size);
     canvas.toBlob((blob) => save(name, blob), "image/png");
   }
-  let hosted = location.protocol === "https:" || location.protocol === "http:";
+  const hosted = location.protocol === "https:" || location.protocol === "http:";
   function applySettings(n, eta, view) {
     if (!Engine.settings) return;
     Engine.configure(n, eta, view);
@@ -3986,7 +4299,7 @@ function makeInspector({ $, paint, range, labels, stop, state }) {
     );
     $("saveText").onclick = () =>
       save(
-        data.dataset.source,
+        (custom ? "custom" : data.dataset.name) + ".txt",
         new Blob([text], { type: "text/plain" }),
       );
     $("saveBin").onclick = () =>
@@ -4003,6 +4316,8 @@ function makeInspector({ $, paint, range, labels, stop, state }) {
     if (window.crypto?.subtle) {
       const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", sampler.bytes));
       digest = Array.from(hash, hex).join("").toLowerCase();
+      if (!imported && digest !== data.dataset.sha256)
+        throw Error("The weights did not pass checksum verification.");
     }
     if (!builtIn) builtIn = sampler;
     text = next;
@@ -4010,15 +4325,22 @@ function makeInspector({ $, paint, range, labels, stop, state }) {
     raw = sampler.bytes;
     records = sampler.models;
     window.generate = sampler.generate;
-    $("verified").textContent = digest ? "Binary SHA-256" : "Y34 · 1,024 bytes";
-    $("digest").textContent = digest;
+    $("verified").textContent = digest
+      ? custom
+        ? "SHA-256"
+        : "SHA-256 verified"
+      : custom
+        ? "Text verified"
+        : "Text verified · SHA-256";
+    $("verified").classList.toggle("ok", !!digest && !custom);
+    $("digest").textContent = digest || (custom ? "" : data.dataset.sha256);
     $("textPreview").textContent = text.slice(0, 120);
     $("payloadPreview").textContent = text;
     Source.setWeights(text);
     if ($("loadWeights")) {
       $("weightStatus").textContent = custom
         ? "Using your weights"
-        : "Using weights.txt";
+        : "Using built-in weights";
       $("sideBySide").hidden = $("resetWeights").hidden = !custom;
       $("weightBadge").textContent = custom ? "Custom · 1,024 B" : "1,024 B";
     }
@@ -4037,49 +4359,9 @@ function makeInspector({ $, paint, range, labels, stop, state }) {
     $("seed").value = current.seed;
     renderSample(current.label, false);
     seek(current.step);
-    toast(custom ? "Your weights are active" : "Default weights restored");
-  }
-  async function readDefault() {
-    const modal = $("openDefault"), file = $("defaultFile"), message = $("defaultMessage");
-    function validate(raw) {
-      const next = raw.trim();
-      createSampler(next); // Check the format and contour markers before accepting a file.
-      return next;
-    }
-    if (hosted) {
-      try {
-        const url = new URL(data.dataset.source, document.baseURI);
-        url.searchParams.set("v", Date.now());
-        const response = await fetch(url, { cache: "no-store", mode: "same-origin" });
-        if (!response.ok) throw Error("HTTP " + response.status);
-        return validate(await response.text());
-      } catch (err) {
-        hosted = false;
-        message.textContent = "Could not open weights.txt (" + err.message +
-          "). Choose a valid 1,024-character Y34 file or fix the file on the server and reload.";
-      }
-    }
-    return new Promise((resolve) => {
-      modal.oncancel = (e) => e.preventDefault();
-      $("chooseDefault").onclick = () => file.click();
-      file.onchange = async () => {
-        const selected = file.files[0];
-        if (!selected) return;
-        file.value = "";
-        try {
-          if (selected.size > 4096) throw Error("File too large");
-          const next = validate(await selected.text());
-          modal.close();
-          resolve(next);
-        } catch {
-          message.textContent = "Invalid weights. Choose a 1,024-character Y34 text export.";
-        }
-      };
-      modal.showModal();
-    });
+    toast(custom ? "Your weights are active" : "Built-in weights restored");
   }
   async function start() {
-    original = data.textContent = await readDefault();
     Source.init({ save, copy, stop });
     await install(original);
     if ($("loadWeights"))
@@ -4096,7 +4378,11 @@ function makeInspector({ $, paint, range, labels, stop, state }) {
     useDark(theme.matches);
     $("theme").onclick = () => useDark(document.documentElement.dataset.theme !== "dark");
     controls();
-    if (!openFrame()) renderSample(3, false);
+    if (!openFrame()) {
+      // A fresh visit gets a time-mixed random 32-bit seed. Shared links retain their seed.
+      $("seed").value = ((Date.now() >>> 0) ^ crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
+      renderSample(3, false);
+    }
   }
   start().catch((err) => {
     $("error").hidden = false;

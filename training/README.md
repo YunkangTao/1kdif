@@ -9,7 +9,7 @@ python training/train_neural.py --steps 500 --out adapted
 python training/train_neural.py --resume adapted/last.pt --steps 500
 ```
 
-Preview `adapted/weights.txt` in **Weights → Load weights**. Replace the root `weights.txt` to publish. Keep `last.pt` locally. To check the frozen sampler and the new file with Node.js installed, run `python training/check_architecture.py adapted/weights.txt`.
+Preview `adapted/weights.txt` in the [Neural Edition](../neural.html) under **Weights → Load weights**. Replace the root `weights.txt` to publish. Keep `last.pt` locally. To check the frozen sampler and the new file with Node.js installed, run `python training/check_architecture.py adapted/weights.txt`.
 
 <details>
 <summary>Original CUDA training recipes</summary>

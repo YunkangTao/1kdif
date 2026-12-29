@@ -1,0 +1,4113 @@
+<!doctype html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#e8eef5">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>1KB Diffusion — 1,024-Byte CIFAR-10 Neural Denoiser</title>
+    <meta name="description" content="Explore a tiny 1,024-byte contour-guided neural diffusion model trained on CIFAR-10. Change the seed, switch views, replay up to 64 denoising steps, inspect every byte and export self-contained Python.">
+    <link rel="canonical" href="https://1kdif.fayo.ai/neural">
+    <meta property="og:title" content="1KB Diffusion — 1,024-Byte CIFAR-10 Neural Denoiser">
+    <meta property="og:description" content="Explore a tiny 1,024-byte contour-guided neural diffusion model trained on CIFAR-10. Change the seed, switch views, replay up to 64 denoising steps, inspect every byte and export self-contained Python.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://1kdif.fayo.ai/neural">
+    <meta property="og:site_name" content="1KB Diffusion">
+    <meta property="og:image" content="https://1kdif.fayo.ai/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="1KB Diffusion: all 10 CIFAR-10 classes generated from a 1,024-byte checkpoint">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="1KB Diffusion — 1,024-Byte CIFAR-10 Neural Denoiser">
+    <meta name="twitter:description" content="Explore a tiny 1,024-byte contour-guided neural diffusion model trained on CIFAR-10. Change the seed, switch views, replay up to 64 denoising steps, inspect every byte and export self-contained Python.">
+    <meta name="twitter:image" content="https://1kdif.fayo.ai/og.png">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231a4fd6' d='M1 2h2v1h2v1h1v1h4V4h1V3h2V2h2v10h-2v1h-2v1H5v-1H3v-1H1z'/%3E%3Cpath fill='%23fff' d='M4 7h2v2H4zm6 0h2v2h-2zM7 10h2v1H7z'/%3E%3C/svg%3E">
+    <style>
+      /* The daylight / night color pairs come from fayo.ai. */
+:root {
+  --paper: #e8eef5;
+  --ink: #18202a;
+  --muted: #4f6076;
+  --line: #c1cfe0;
+  --blue: #1a4fd6;
+  --tag: #dbe6f7;
+  --bg: var(--paper);
+  --text: var(--ink);
+  --stroke: var(--line);
+  --card: #f9fbfe;
+  --field: #eaf0f8;
+  --soft: #f0f4fb;
+  --dots: #c6d3e5;
+  --edge: #b6c6db;
+  --tag-edge: #c2d4ef;
+  --primary-hover: #143fae;
+  --teal: #087b73;
+  --orange: #ac5918;
+  --violet: #8951cc;
+  --code-text: #294d83;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif:
+    Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria,
+    "Liberation Serif", Georgia, serif;
+  --pad: 26px;
+  --gap: 18px;
+  color-scheme: light;
+  scroll-padding-top: 18px;
+}
+:root[data-theme="dark"] {
+  --paper: #0d1422;
+  --ink: #e9eef7;
+  --muted: #a7b5c9;
+  --line: #2a3a56;
+  --blue: #a3bfff;
+  --tag: #1b2a45;
+  --card: #131e31;
+  --field: #0f192b;
+  --soft: #19263d;
+  --dots: #273752;
+  --edge: #364d70;
+  --tag-edge: #364f78;
+  --primary-hover: #c0d4ff;
+  --teal: #72d6cd;
+  --orange: #ffb66e;
+  --violet: #b9a1fc;
+  --code-text: #acc8fc;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden],
+.defs {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Liberation Sans",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  background: var(--soft);
+  padding: 0 13px;
+  border-radius: 9px;
+  white-space: nowrap;
+  height: 38px;
+  transition:
+    background 0.14s,
+    border-color 0.14s,
+    color 0.14s;
+  -webkit-tap-highlight-color: transparent;
+}
+button:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--tag);
+  color: var(--blue);
+}
+button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button.plain,
+a.plain,
+.link {
+  padding: 0;
+  background: transparent;
+  border: none;
+  height: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+button.plain:hover,
+button.link:hover {
+  color: var(--blue);
+  background: transparent;
+}
+button svg,
+a.plain svg,
+h2 svg,
+summary svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  width: 100%;
+  height: auto;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h2,
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+h2 svg,
+summary svg {
+  color: var(--blue);
+  width: 20px;
+  height: 20px;
+}
+h3 {
+  font-size: 14px;
+}
+.mono,
+code,
+.badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.muted,
+.caption,
+.mono {
+  color: var(--muted);
+}
+::selection {
+  color: var(--blue);
+  background: var(--tag);
+}
+.wrap {
+  max-width: 960px;
+  width: calc(100% - 80px);
+  margin-inline: auto;
+}
+.row,
+.group,
+.actions,
+.brand,
+.controls,
+.weight-actions,
+.seed-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row {
+  justify-content: space-between;
+}
+a {
+  color: var(--blue);
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+a.plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+a.plain:hover {
+  color: var(--blue);
+}
+#theme {
+  border: 1px solid var(--edge);
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+}
+#theme:hover {
+  background: var(--card);
+  border-color: var(--blue);
+}
+#theme svg {
+  width: 17px;
+  height: 17px;
+}
+#help {
+  gap: 6px;
+}
+.card {
+  background: var(--card);
+  padding: var(--pad);
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  min-width: 0;
+  box-shadow: 0 3px 12px #0a326005;
+}
+
+header {
+  padding: 30px 2px 22px;
+}
+.brand {
+  font: 700 44px/1.12 var(--serif);
+  letter-spacing: -1.6px;
+  white-space: nowrap;
+  gap: 13px;
+}
+.brand svg {
+  color: var(--blue);
+  width: 39px;
+  height: 39px;
+}
+.brand em {
+  font-style: normal;
+  color: var(--blue);
+}
+.actions {
+  gap: 22px;
+}
+header p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 64px);
+}
+.settings,
+.result {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+.result {
+  gap: 14px;
+}
+.field-label {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+.field-label .mono {
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+#classes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.choice {
+  background: none;
+  border: 0;
+  padding: 0;
+  gap: 5px;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--muted);
+  height: auto;
+  border-radius: 6px;
+}
+.choice canvas {
+  border-radius: 7px;
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 1px var(--stroke);
+}
+.choice:hover:not(:disabled) {
+  background: none;
+}
+.choice:hover canvas {
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
+}
+.choice[aria-pressed="true"] {
+  color: var(--blue);
+  font-weight: 600;
+}
+.choice[aria-pressed="true"] canvas {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.link {
+  font-size: 12px;
+  color: var(--muted);
+}
+.seed-row {
+  gap: 8px;
+}
+#seed,
+#dice {
+  border: 1px solid var(--edge);
+  height: 43px;
+  border-radius: 9px;
+}
+#seed {
+  flex: 1;
+  font: 16px var(--mono);
+  padding: 0 14px;
+  background: var(--field);
+}
+#seed:focus {
+  border-color: var(--blue);
+  outline: 0;
+}
+#dice {
+  width: 45px;
+  flex-shrink: 0;
+  padding: 0;
+}
+#dice svg {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  height: 46px;
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.3px;
+}
+.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--paper);
+}
+.primary svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
+}
+.stage {
+  flex: 1;
+  align-self: stretch;
+  background-color: var(--field);
+  background-image: radial-gradient(var(--dots) 1px, transparent 1.1px);
+  background-position: center;
+  background-size: 14px 14px;
+  border-radius: 10px;
+  position: relative;
+  cursor: zoom-in;
+  padding: 20px;
+  border: 1px solid var(--stroke);
+  min-height: 0;
+  height: auto;
+}
+.stage:hover:not(:disabled) {
+  background-color: var(--field);
+  background-image: radial-gradient(var(--edge) 1px, transparent 1.1px);
+  background-size: 14px 14px;
+  background-position: center;
+}
+.mount {
+  position: relative;
+  display: block;
+  width: min(100%, 320px);
+}
+.mount::before,
+.mount::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  --tick: linear-gradient(var(--muted), var(--muted));
+  background:
+    var(--tick) top left/12px 1px,
+    var(--tick) top right/12px 1px,
+    var(--tick) top left/1px 12px,
+    var(--tick) top right/1px 12px;
+  background-repeat: no-repeat;
+}
+.mount::after {
+  transform: rotate(180deg);
+}
+.zoom-icon {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  border-radius: 6px;
+  padding: 5px;
+  display: flex;
+  background: var(--card);
+  color: var(--muted);
+}
+.zoom-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.result-meta {
+  font-size: 13px;
+  line-height: 20px;
+}
+.result-meta .mono {
+  font-size: 12px;
+}
+#outputLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#outputLabel b {
+  font-size: 14px;
+  font-weight: 550;
+}
+#outputLabel .mono {
+  border-left: 1px solid var(--edge);
+  padding-left: 10px;
+  line-height: 14px;
+}
+.out-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.out-actions svg {
+  width: 16px;
+  height: 16px;
+}
+.out-actions button.plain {
+  font-size: 12px;
+  gap: 5px;
+}
+
+.choice canvas {
+  max-width: 64px;
+}
+.timeline {
+  border-top: 1px solid var(--stroke);
+  margin-top: 24px;
+  padding-top: 19px;
+}
+#phase {
+  color: var(--muted);
+}
+.group {
+  gap: 16px;
+}
+#phase {
+  font-size: 13px;
+  border-left: 1px solid var(--edge);
+  padding-left: 15px;
+}
+.controls {
+  gap: 7px;
+}
+.controls button,
+.shape-row button {
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border-radius: 7px;
+}
+#play {
+  padding: 0 12px;
+  min-width: 84px;
+  font-size: 13px;
+  color: var(--blue);
+  gap: 5px;
+}
+#play svg,
+.shape-row button svg {
+  width: 14px;
+  height: 14px;
+}
+#film {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+.frame {
+  position: relative;
+  border: 0;
+  height: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  color: var(--muted);
+  font: 12px var(--mono);
+  border-radius: 7px;
+  flex: 0 1 64px;
+  gap: 8px;
+}
+.frame canvas {
+  border-radius: 7px;
+  outline: 1px solid var(--stroke);
+}
+.frame:hover:not(:disabled) {
+  background: transparent;
+  outline-color: transparent;
+}
+.frame:hover canvas {
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
+}
+.frame[aria-pressed="true"] {
+  color: var(--blue);
+}
+.frame[aria-pressed="true"] canvas {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.frame span {
+  line-height: 16px;
+}
+.joint {
+  height: 1px;
+  background: var(--edge);
+  flex: 1;
+  position: relative;
+  margin-bottom: 24px;
+}
+.joint:after {
+  position: absolute;
+  content: "";
+  right: 0;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  transform: rotate(-45deg);
+  border-right: 1px solid var(--muted);
+  border-bottom: 1px solid var(--muted);
+}
+input[type="range"] {
+  --pct: 100%;
+  appearance: none;
+  height: 4px;
+  margin: 8px 0;
+  padding: 0;
+  background: linear-gradient(to right, var(--blue) var(--pct), var(--edge) var(--pct));
+  border-radius: 5px;
+  cursor: pointer;
+  vertical-align: middle;
+  width: 100%;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: var(--blue);
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--blue);
+}
+.range-row {
+  display: flex;
+  align-items: center;
+  margin: 0 2px;
+}
+.caption {
+  font-size: 13px;
+  line-height: 1.65;
+  margin-top: 11px;
+}
+
+.weights,
+.source {
+  margin-top: var(--gap);
+}
+.weights {
+  padding: 0;
+}
+.weights summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  list-style: none;
+  cursor: pointer;
+  padding: 18px var(--pad);
+  border-radius: inherit;
+}
+.weights summary::-webkit-details-marker {
+  display: none;
+}
+.weights summary:hover {
+  color: var(--blue);
+}
+.weights summary .title {
+  font-weight: 600;
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.weights summary svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.weights .chevron {
+  width: 17px;
+  height: 17px;
+  margin-left: auto;
+}
+.weights[open] .chevron {
+  transform: rotate(90deg);
+}
+#textPreview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--muted);
+}
+#weightBody {
+  padding: 0 var(--pad) var(--pad);
+}
+.weight-tools {
+  flex-wrap: wrap;
+  margin: 4px 0 12px;
+}
+#detail {
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+}
+.badge {
+  font-size: 12px;
+  color: var(--blue);
+  border: 1px solid var(--tag-edge);
+  background: var(--tag);
+  border-radius: 6px;
+  line-height: 22px;
+  padding: 0 8px;
+}
+.tabs {
+  padding: 4px;
+  display: flex;
+  gap: 4px;
+  background: var(--field);
+  border-radius: 9px;
+}
+.tabs button {
+  border: 0;
+  flex: 1;
+  padding: 0 7px;
+  font-size: 13px;
+  background: transparent;
+  height: 30px;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--blue);
+  box-shadow: 0 1px 2px #0002;
+}
+.codeview,
+#byteMap {
+  background-color: var(--field);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  overflow-y: auto;
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+  word-break: break-all;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+  letter-spacing: 0.12px;
+}
+.codeview,
+#byteMap {
+  contain: size;
+  font: 13px/1.55 var(--mono);
+  flex: 1;
+  height: 218px;
+  padding: 14px 15px;
+  color: var(--code-text);
+}
+#byteMap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: stretch;
+  font: 12px/1.4 system-ui;
+  color: var(--muted);
+}
+#bytes {
+  display: grid;
+  grid-template-columns: repeat(64, 1fr);
+  gap: 1px;
+  width: 100%;
+  max-height: 175px;
+  flex: 1;
+  cursor: crosshair;
+}
+#bytes i {
+  background: var(--color);
+  opacity: 0.4;
+  pointer-events: none;
+}
+#bytes .active {
+  opacity: 1;
+}
+#bytes .hovered {
+  outline: 1px solid #fff;
+  z-index: 1;
+  opacity: 1;
+}
+#legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+#legend span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--color);
+  border-radius: 2px;
+  margin-right: 5px;
+}
+#legend span:nth-child(1),
+.shared {
+  --color: var(--orange);
+}
+#legend span:nth-child(2),
+.config {
+  --color: var(--violet);
+}
+#legend span:nth-child(3),
+.colors {
+  --color: var(--teal);
+}
+#legend span:nth-child(4),
+.shapes {
+  --color: var(--blue);
+}
+#inspection {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.weight-actions {
+  gap: 10px;
+}
+.weight-actions button {
+  flex: 1 0 auto;
+  padding: 0 12px;
+  font-size: 13px;
+}
+#budget {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font-size: 12px;
+  margin-top: 14px;
+  color: var(--muted);
+}
+#budget i {
+  display: inline-block;
+  margin-right: 7px;
+  background: var(--color);
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+#budget b {
+  color: var(--text);
+  font: 12px var(--mono);
+  margin-left: 4px;
+}
+#byteDetail {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+#byteMap {
+  gap: 9px;
+}
+#byteMap #inspection {
+  font-family: var(--mono);
+  line-height: 1.25;
+}
+#detail .row > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+#segments {
+  display: flex;
+  gap: 5px;
+  margin: 20px 0 25px;
+  border-left: 4px solid var(--orange);
+  padding-left: 5px;
+}
+#segments button {
+  flex-basis: 0;
+  font-size: 13px;
+  height: 52px;
+  padding: 4px;
+  gap: 5px;
+  flex-direction: column;
+  line-height: 1.2;
+  color: var(--text);
+  border-radius: 6px;
+}
+#segments button span {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+#segments button[aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--tag);
+  border-color: var(--blue);
+}
+#segments button[aria-pressed="true"] span {
+  color: var(--blue);
+}
+.detail-body {
+  display: grid;
+  grid-template-columns: 1fr 1.58fr;
+  gap: 30px;
+}
+.fields {
+  padding-right: 28px;
+  border-right: 1px solid var(--stroke);
+}
+#scene {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 18px;
+  margin: 12px 0 21px;
+}
+#scene div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#scene b {
+  color: var(--text);
+  font-weight: 500;
+}
+#palettes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+#palettes div {
+  border-radius: 6px;
+  overflow: hidden;
+}
+#palettes i {
+  display: block;
+  height: 18px;
+}
+#layers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 14px 0;
+}
+#layers canvas {
+  border-radius: 6px;
+  background: repeating-conic-gradient(var(--stroke) 0 25%, var(--field) 0 50%) 0/16px 16px;
+}
+#layers figcaption {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.shape-row input {
+  flex: 1;
+}
+#parts {
+  min-width: 52px;
+  text-align: right;
+}
+#location {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+#command {
+  font: 12px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.hash {
+  margin: 12px 0 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hash code {
+  display: block;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+}
+#verified.ok {
+  color: var(--blue);
+}
+
+.source {
+  padding-top: 18px;
+  padding-bottom: 15px;
+}
+.source-footer {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.source-footer button.plain {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--blue);
+}
+#editor {
+  overflow: auto;
+  color: #e9eef7;
+  background: #0d1422;
+  border-radius: 11px;
+  margin: 15px 0 0;
+  padding: 15px 0;
+
+  font: 13px/1.55 var(--mono);
+  white-space: pre;
+  tab-size: 2;
+  scrollbar-color: #3c4f6d #0d1422;
+}
+
+#editor .line {
+  display: inline-block;
+  vertical-align: top;
+  min-width: 100%;
+  width: max-content;
+  min-height: 1.55em;
+  padding-right: 20px;
+  position: relative;
+}
+#editor .line::before {
+  content: attr(data-number);
+  display: inline-block;
+  text-align: right;
+  width: 36px;
+  padding-right: 21px;
+  color: #8495b3;
+  user-select: none;
+}
+#editor .line:hover {
+  background: #17243a;
+}
+#editor .keyword {
+  color: #c1a5ff;
+}
+#editor .global {
+  color: #8cdad2;
+}
+#editor .number {
+  color: #ffbe88;
+}
+#editor .string {
+  color: #b8d8a4;
+}
+#editor .comment {
+  color: #899dbc;
+}
+#editor::selection,
+#editor ::selection {
+  background: #2d4771;
+  color: white;
+}
+.clipboard {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+
+#editor:not(.expanded) {
+  -webkit-user-select: all;
+  user-select: all;
+}
+#editor .line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: 100%;
+  padding-left: 57px;
+  text-indent: -57px;
+}
+#editor .line::before {
+  text-indent: 0;
+}
+#editor:not(.expanded) .folded {
+  white-space: pre;
+  overflow: hidden;
+  height: 1.55em;
+  cursor: pointer;
+  color: #a8bad2;
+}
+#editor .folded::after {
+  content: attr(data-fold);
+  cursor: pointer;
+  border: none;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 10px;
+  border-radius: 4px;
+  text-indent: 0;
+  background: #1b2a45;
+  color: #b8ccff;
+  box-shadow: -28px 0 12px 5px #0d1422;
+  font: 12px/1.64 var(--mono);
+  user-select: none;
+}
+#editor .folded:hover::after {
+  color: white;
+  background: #294473;
+}
+#editor:not(.expanded) .folded::before {
+  color: #a3bfff;
+}
+#scores {
+  font-size: inherit;
+  color: var(--blue);
+}
+#results {
+  max-width: min(94vw, 960px);
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 25px 2px;
+}
+footer .mono {
+  color: inherit;
+}
+dialog {
+  background: var(--card);
+  color: var(--text);
+  padding: 26px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  max-width: min(94vw, 650px);
+  width: 100%;
+  max-height: 91dvh;
+  box-shadow: 0 25px 100px #0006;
+}
+dialog::backdrop {
+  background: #09152b8a;
+  backdrop-filter: blur(5px);
+}
+dialog .close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+dialog h2 {
+  font-size: 20px;
+}
+.guide h3 {
+  color: var(--blue);
+  font-weight: 550;
+  margin: 20px 0 6px;
+}
+.guide p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.85;
+  margin-top: 7px;
+}
+#magnify {
+  max-width: min(94vw, 76dvh, 580px);
+}
+.big-view {
+  margin: 15px 0;
+}
+#big {
+  cursor: crosshair;
+  border-radius: 5px;
+}
+#pixel {
+  font-size: 13px;
+}
+#largeSave {
+  padding: 0 10px;
+  font-size: 13px;
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translate(-50%, 15px);
+  padding: 9px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  box-shadow: 0 12px 45px #0005;
+  background: var(--text);
+  color: var(--bg);
+  pointer-events: none;
+  opacity: 0;
+  transition: 0.16s ease;
+  white-space: nowrap;
+}
+#toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#error,
+noscript {
+  color: var(--orange);
+  padding: 12px 0;
+}
+.result-cards {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+.result-stat {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 15px 18px;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  background: var(--field);
+}
+.result-stat > span {
+  font-size: 15px;
+  font-weight: 600;
+}
+.result-stat strong {
+  font: 600 28px/1 var(--mono);
+  letter-spacing: -1.4px;
+  color: var(--blue);
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.result-stat small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.metrics details {
+  margin-top: 16px;
+  border-top: 1px solid var(--stroke);
+}
+.metrics summary {
+  padding-top: 15px;
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 500;
+}
+.score-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  padding-top: 15px;
+}
+.score-detail p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.68;
+  margin-top: 10px;
+}
+.score-detail table {
+  border-collapse: collapse;
+  font: 13px var(--mono);
+  width: 100%;
+  align-self: start;
+}
+.score-detail th,
+.score-detail td {
+  padding: 6px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--stroke);
+}
+.score-detail th {
+  font-family: system-ui;
+  font-weight: 500;
+}
+.score-detail th:first-child {
+  text-align: left;
+}
+.score-detail thead,
+.score-detail tfoot {
+  background: var(--field);
+  color: var(--muted);
+}
+.score-detail tfoot th,
+.score-detail tfoot td {
+  border: 0;
+}
+@media (max-width: 900px) {
+  .score-detail {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .result-stat {
+    padding: 13px 15px;
+  }
+  .result-stat strong {
+    font-size: 24px;
+  }
+  .result-stat small {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 725px) {
+  .metrics {
+    order: 7;
+  }
+  footer {
+    order: 8;
+  }
+  .result-cards {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .result-stat > span {
+    font-size: 14px;
+  }
+  .score-detail table {
+    font-size: 11px;
+  }
+  .score-detail th,
+  .score-detail td {
+    padding: 6px 4px;
+  }
+  .score-detail p {
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 880px) and (min-width: 761px) {
+  :root {
+    --gap: 14px;
+    --pad: 22px;
+  }
+  header {
+    padding: 19px 2px 17px;
+  }
+  header p {
+    margin-top: 5px;
+  }
+  .brand {
+    font-size: 40px;
+  }
+  .choice canvas {
+    max-width: 64px;
+  }
+  .mount {
+    width: min(100%, 288px);
+  }
+  .workspace {
+    gap: 46px;
+  }
+  .timeline {
+    margin-top: 20px;
+    padding-top: 15px;
+  }
+  #film {
+    margin: 13px 0 6px;
+  }
+  .frame {
+    flex-basis: 59px;
+  }
+}
+@media (max-width: 990px) {
+  .wrap {
+    width: calc(100% - 44px);
+  }
+  .detail-body {
+    gap: 17px;
+  }
+  .fields {
+    padding-right: 17px;
+  }
+  #layers {
+    gap: 9px;
+  }
+  #scene {
+    gap: 8px 10px;
+  }
+  .result-meta .out-actions {
+    gap: 10px;
+  }
+}
+@media (max-width: 880px) {
+  :root {
+    --pad: 20px;
+  }
+  .workspace {
+    gap: 27px;
+  }
+  #classes {
+    gap: 12px 10px;
+  }
+  .detail-body {
+    grid-template-columns: 1fr;
+  }
+  .fields {
+    border: 0;
+    padding: 0;
+  }
+  .joint {
+    display: none;
+  }
+  #film {
+    gap: 15px;
+  }
+  #segments {
+    gap: 3px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --pad: 17px;
+    --gap: 13px;
+  }
+  .wrap {
+    width: min(540px, calc(100% - 28px));
+  }
+  header {
+    padding: 20px 0 16px;
+  }
+  .brand {
+    font-size: 31px;
+    letter-spacing: -1px;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 29px;
+    height: 29px;
+  }
+  header p {
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .actions {
+    gap: 14px;
+  }
+  header a.plain {
+    display: none;
+  }
+  .actions .plain {
+    font-size: 12px;
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(144px, 0.8fr);
+    gap: 12px 10px;
+  }
+  .settings > div:first-of-type {
+    grid-column: 1/-1;
+  }
+  .field-label {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .seed-block .field-label {
+    margin-bottom: 4px;
+  }
+  .seed-row {
+    gap: 6px;
+  }
+  #seed {
+    width: 0;
+    font-size: 15px;
+    padding-inline: 9px;
+  }
+  #dice {
+    width: 38px;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  #run {
+    font-size: 13px;
+    padding: 0;
+    align-self: end;
+    letter-spacing: 0;
+  }
+  #run svg {
+    width: 17px;
+    height: 17px;
+  }
+  #run,
+  #dice,
+  #seed {
+    height: 40px;
+  }
+  #classes {
+    gap: 7px 12px;
+  }
+  .choice {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .choice canvas {
+    max-width: 58px;
+  }
+  .result {
+    gap: 11px;
+  }
+  .stage {
+    padding: 17px;
+  }
+  .mount {
+    width: min(100%, 256px);
+  }
+  .result-meta {
+    gap: 4px;
+  }
+  #outputLabel {
+    gap: 6px;
+  }
+  #outputLabel b {
+    font-size: 13px;
+  }
+  #outputLabel .mono {
+    font-size: 11px;
+    padding-left: 6px;
+  }
+  .out-actions button.plain {
+    font-size: 12px;
+  }
+  .group {
+    gap: 10px;
+  }
+  .timeline {
+    margin-top: 17px;
+    padding-top: 12px;
+  }
+  h2,
+  .weights summary .title {
+    font-size: 15px;
+    gap: 6px;
+  }
+  h2 svg,
+  summary svg {
+    width: 17px;
+    height: 17px;
+  }
+  #phase {
+    font-size: 11px;
+    padding-left: 10px;
+  }
+  #film {
+    gap: 8px;
+    margin: 12px 2px 5px;
+  }
+  .frame {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .frame canvas {
+    border-radius: 4px;
+  }
+  .frame[aria-pressed="true"] canvas {
+    outline-offset: 1px;
+  }
+  .weights summary {
+    gap: 9px;
+    padding-block: 15px;
+  }
+  .weight-tools {
+    gap: 9px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  #weightTabs,
+  .weight-actions {
+    width: 100%;
+  }
+  .weight-actions {
+    gap: 7px;
+  }
+  .weight-actions button {
+    padding: 0 6px;
+    font-size: 12px;
+    height: 34px;
+  }
+  #budget {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  #budget span,
+  #budget b {
+    font-size: 11px;
+  }
+  #budget i {
+    margin-right: 4px;
+  }
+  #budget b {
+    margin-left: 3px;
+  }
+  #segments {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    border: 0;
+    padding: 0;
+    margin: 15px 0;
+  }
+  #segments button {
+    font-size: 12px;
+  }
+  .caption,
+  #detail .row > span {
+    font-size: 12px;
+  }
+  #detail > .row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #layers {
+    gap: 6px;
+  }
+  #layers figcaption {
+    font-size: 11px;
+  }
+  #location {
+    font-size: 11px;
+  }
+  .source {
+    padding-block: 14px;
+  }
+  .source > .row {
+    gap: 8px;
+  }
+  .source .actions button.plain {
+    width: 28px;
+    height: 30px;
+  }
+  .source .actions span {
+    display: none;
+  }
+  .source .actions {
+    gap: 7px;
+  }
+  #editor {
+    font-size: 11px;
+    margin-top: 12px;
+  }
+  #editor .line::before {
+    width: 22px;
+    padding-right: 10px;
+  }
+  #editor .line {
+    padding-right: 10px;
+  }
+  #editor .line {
+    padding-left: 32px;
+    text-indent: -32px;
+  }
+  .source-footer {
+    align-items: flex-start;
+  }
+  dialog {
+    padding: 17px;
+  }
+  #pixel,
+  #largeSave {
+    font-size: 12px;
+  }
+  footer {
+    padding: 20px 2px 24px;
+    gap: 5px;
+  }
+}
+@media (max-width: 465px) {
+  #help svg,
+  .out-actions svg,
+  .source h2 svg {
+    display: none;
+  }
+  .brand {
+    font-size: 27px;
+  }
+  #theme {
+    width: 30px;
+    height: 30px;
+  }
+  .actions {
+    gap: 11px;
+  }
+  #phase {
+    border: 0;
+    padding: 0;
+  }
+  #play {
+    min-width: 0;
+    padding: 0 8px;
+  }
+  #play svg {
+    width: 12px;
+  }
+  #weightBody .codeview {
+    height: 200px;
+  }
+  #legend span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 375px) {
+  :root {
+    --pad: 13px;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 24px;
+    height: 24px;
+  }
+  #run svg,
+  #play svg,
+  .timeline h2 svg {
+    display: none;
+  }
+  .settings {
+    grid-template-columns: minmax(0, 1fr) 111px;
+  }
+  #classes {
+    gap: 6px 9px;
+  }
+  #seed {
+    padding-inline: 6px;
+  }
+  #film {
+    gap: 6px;
+  }
+  .frame {
+    font-size: 9px;
+  }
+  .weight-actions svg {
+    width: 14px;
+    height: 14px;
+  }
+  #outputLabel {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+  }
+  #outputLabel .mono {
+    padding: 0;
+    border: none;
+  }
+  #outputLabel b {
+    line-height: 17px;
+  }
+  #budget {
+    grid-template-columns: 1fr;
+  }
+  #scene {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .source .actions {
+    gap: 1px;
+  }
+  .source h2 {
+    font-size: 14px;
+  }
+  #layers figcaption {
+    font-size: 10px;
+  }
+  .badge {
+    font-size: 11px;
+  }
+  #legend span::before {
+    margin-right: 3px;
+  }
+}
+
+@media (max-width: 760px) {
+  #editor .folded::after {
+    font-size: 10px;
+    right: 0;
+    padding: 0 4px;
+  }
+  #editor .line {
+    line-height: 1.55;
+  }
+}
+
+#editor:not(.expanded) .folded {
+  cursor: text;
+}
+.source .actions button.plain {
+  width: auto;
+}
+.source .actions span {
+  display: inline;
+}
+@media (max-width: 520px) {
+  .source .actions button.plain {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .source .actions svg {
+    display: none;
+  }
+  .source .actions {
+    gap: 11px;
+  }
+}
+
+.run-note {
+  display: flex;
+  align-items: center;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.run-note code {
+  font: 12px var(--mono);
+  color: var(--blue);
+}
+.source > .row:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--card);
+  padding-block: 8px;
+}
+.source {
+  padding-top: 10px;
+}
+.source-footer span {
+  line-height: 1.55;
+}
+#editor .line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#editor:not(.expanded) .line.folded {
+  white-space: pre;
+}
+#editor {
+  max-height: none;
+}
+@media (max-width: 600px) {
+  .run-note {
+    gap: 5px 13px;
+  }
+  .run-note span {
+    width: 100%;
+  }
+  .run-note code {
+    font-size: 11px;
+  }
+}
+
+/* On-demand contact sheet */
+#batch {
+  font-size: 12px;
+  color: var(--blue);
+  gap: 5px;
+  min-height: 24px;
+  padding: 0;
+}
+#batch svg {
+  width: 14px;
+  height: 14px;
+}
+#contactSheet {
+  width: min(600px, 96vw);
+}
+#neighbors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 12px);
+  margin: 16px 0;
+}
+#neighbors button {
+  background: var(--field);
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  color: var(--muted);
+  font: clamp(9px, 2.35vw, 12px) var(--mono);
+  flex-direction: column;
+  padding: 4px;
+  gap: 5px;
+  height: auto;
+}
+#neighbors button:hover, #neighbors button[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--tag);
+}
+#neighbors canvas {
+  border-radius: 4px;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 390px) {
+  #contactSheet {
+    padding: 12px;
+  }
+  #neighbors button {
+    padding: 2px;
+    font-size: 8px;
+  }
+}
+@media (max-width: 430px) {
+  #batch span { display: none; }
+  #batch { font-size: 11px; }
+}
+
+#restore {
+  color: var(--blue);
+  padding-left: 0;
+  font-size: 13px;
+}
+#restore[disabled] {
+  color: var(--muted);
+  opacity: .7;
+}
+#shape[aria-label^="Landmark"] {
+  margin: 22px 0 10px;
+}
+
+.exchange {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#loadWeights,
+#resetWeights {
+  font-size: 13px;
+  color: var(--blue);
+}
+#loadWeights {
+  height: 34px;
+  padding: 6px 12px;
+}
+#loadWeights svg { width: 16px; height: 16px; }
+#replace { width: min(520px, 94vw); }
+#replace .caption { margin: 16px 0; }
+#pickFile,
+#pasted {
+  width: 100%;
+  margin-bottom: 16px;
+}
+#pasted {
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  background: var(--field);
+  padding: 12px;
+  margin-top: 6px;
+  resize: vertical;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: 12px/1.6 var(--mono);
+}
+#invalidWeights { color: var(--orange); font-size: 13px; }
+#applyWeights { padding: 0 16px; height: 40px; }
+#applyWeights:disabled { opacity: .6; }
+#sideBySide {
+  display: grid;
+  grid-template-columns: 1fr minmax(74px, 17%) minmax(74px, 17%);
+  padding: 16px;
+  gap: 15px;
+  margin-bottom: 16px;
+  background: var(--field);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+}
+#sideBySide figcaption {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+#sideBySide canvas { border-radius: 6px; }
+#compareKey { font: 12px var(--mono); color: var(--blue); }
+@media (max-width: 540px) {
+  #sideBySide { grid-template-columns: 1fr 1fr; }
+  #sideBySide > div { grid-column: 1/-1; }
+  .exchange .actions { justify-content: space-between; width: 100%; }
+  .exchange .actions #loadWeights { margin-left: auto; }
+}
+
+/* Live sampling previews */
+#tune { padding: 0 10px; font-size: 13px; gap: 5px; }
+#tune svg { width: 16px; }
+#tune.changed { background: var(--tag); color: var(--blue); border-color: var(--blue); }
+#sampling { max-width: min(94vw, 434px); }
+#sampling .subhead { margin: 18px 0 9px; font-size: 14px; font-weight: 600; }
+#sampling .mono { font-size: 12px; font-weight: 400; }
+#views, #counts { display: flex; gap: 8px; }
+#views button, #counts button { flex: 1; min-width: 0; padding: 8px; }
+#views button { height: auto; flex-direction: column; gap: 6px; }
+#views canvas { width: 100%; image-rendering: pixelated; border-radius: 5px; }
+#sampling [aria-pressed=true] { color: var(--blue); background: var(--tag); border-color: var(--blue); }
+#sampling .caption { margin: 6px 0 18px; }
+#sampling #apply { width: auto; height: 38px; padding: 0 25px; }
+@media(max-width: 600px) {
+  #tune { padding: 0; }
+  #tune span { display: none; }
+  .timeline .group { gap: 8px; }
+  #phase { padding-left: 7px; }
+}
+@media(max-width: 430px) {
+  .timeline:has(#tune) h2 svg { display: none; }
+  .timeline:has(#tune) #phase { font-size: 11px; padding: 0; border: 0; }
+}
+
+    #openDefault { max-width: min(390px, 92vw); }
+#openDefault .caption { margin: 14px 0 20px; line-height: 1.55; }
+#chooseDefault { width: 100%; }
+</style>
+  </head>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+      <symbol id="i-setup" viewBox="0 0 24 24">
+        <path d="M4 7h5m4 0h7M4 17h10m4 0h2"></path>
+        <circle cx="11" cy="7" r="2.3"></circle>
+        <circle cx="16" cy="17" r="2.3"></circle>
+      </symbol>
+      <symbol id="i-picture" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+        <circle cx="9" cy="9" r="1.75"></circle>
+        <path d="M4 18l5-5 3 3 5-6 4 4"></path>
+      </symbol>
+      <symbol id="i-weights" viewBox="0 0 24 24">
+        <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"></path>
+      </symbol>
+      <symbol id="i-waves" viewBox="0 0 24 24">
+        <path d="M2 10v4M6 5v14M10 9v6m4-12v18m4-14v10m4-7v4"></path>
+      </symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+        <path stroke-width="3" d="M8 8h.02M12 12h.02M16 16h.02M8 16h.02M16 8h.02"></path>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+        <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"></path>
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24">
+        <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"></path>
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6 4l14 8-14 8z"></path>
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path stroke-width="4" d="M8 5v14m8-14v14"></path>
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5"></circle>
+        <path d="M12 11v5m0-9v.5"></path>
+      </symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"></path></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"></path></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"></path></symbol>
+      <symbol id="i-generate" viewBox="0 0 24 24">
+        <path d="M10 4c0 6 2 9 8 9-6 0-8 2-8 8 0-6-2-8-8-8 6 0 8-3 8-9ZM18 2v6m-3-3h6"></path>
+      </symbol>
+      <symbol id="i-github" viewBox="0 0 24 24">
+        <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+        <path d="M9 18c-4.51 2-5-2-7-2"></path>
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"></path>
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 13a4.5 4.5 0 0 0 6.4.2l3.4-3.4a4.5 4.5 0 0 0-6.4-6.4l-2.1 2.1M14 11a4.5 4.5 0 0 0-6.4-.2l-3.4 3.4a4.5 4.5 0 0 0 6.4 6.4l2.1-2.1"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"></path>
+      </symbol>
+    </svg>
+
+    <header class="wrap">
+      <div class="row">
+        <h1 class="brand">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="currentColor" d="M2 4h4v2h4v2h2v2h8V8h2V6h4V4h4v20h-4v2h-4v2H10v-2H6v-2H2z"></path>
+            <path fill="var(--paper)" d="M8 14h4v5H8zm12 0h4v5h-4zm-6 6h4v2h-4zM4 6h2v2h2v2H4zm24 0h-2v2h-2v2h4z"></path>
+          </svg>
+          <span><em>1KB</em> Diffusion</span>
+        </h1>
+        <nav class="actions" aria-label="Page">
+          <button class="plain" id="help">
+            <svg><use href="#i-info"></use></svg>How it works
+          </button>
+          <a class="plain" href="#source"><svg><use href="#i-code"></use></svg>Code</a>
+          <a class="plain" href="https://github.com/oceanhao/1kdif" target="_blank" rel="noopener noreferrer"><svg><use href="#i-github"></use></svg>GitHub</a>
+          <button class="plain" id="theme" aria-label="Switch color scheme">
+            <svg><use href="#i-moon"></use></svg>
+          </button>
+        </nav>
+      </div>
+      <p>
+        <b>1 KB for all 10 classes.</b> Three views each. One third the size of a raw CIFAR-10 image. <a id="vectorLink" href="index.html">Vector edition ↗</a>
+      </p>
+    </header>
+    <main class="wrap">
+      <noscript>Enable JavaScript to run the model in your browser.</noscript>
+      <div id="error" role="alert" hidden=""></div>
+      <div class="card studio">
+        <div class="workspace">
+          <section class="settings" aria-label="Generator">
+            <div>
+              <div class="row field-label">
+                CIFAR-10 class<span id="classCode" class="mono"></span>
+              </div>
+              <div id="classes" role="group" aria-label="CIFAR-10 class"></div>
+            </div>
+            <div class="seed-block">
+              <div class="row field-label">
+                <label for="seed">Seed</label>
+                <button id="batch" class="plain" aria-haspopup="dialog">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"></path></svg>
+                  Compare<span>seeds</span>
+                </button>
+              </div>
+              <div class="seed-row">
+                <input id="seed" inputmode="numeric" spellcheck="false" required="" maxlength="10" placeholder="Random" aria-label="Seed from 0 to 4294967295">
+                <button id="dice" aria-label="Roll a new seed and generate" title="Roll a new seed and generate">
+                  <svg><use href="#i-dice"></use></svg>
+                </button>
+              </div>
+            </div>
+            <button id="run" class="primary">
+              <svg><use href="#i-generate"></use></svg>Generate image
+            </button>
+          </section>
+          <section class="result" aria-label="Generated image">
+            <button class="stage" id="zoom" title="Inspect pixels" aria-label="Enlarge current image">
+              <span class="mount"><canvas id="output" width="32" height="32" aria-label="Generate image"></canvas></span>
+              <span class="zoom-icon"><svg><use href="#i-expand"></use></svg></span>
+            </button>
+
+            <div class="row result-meta">
+              <span id="outputLabel"></span>
+              <div class="out-actions">
+                <button class="plain" id="share">
+                  <svg><use href="#i-link"></use></svg><span>Copy link</span>
+                </button>
+                <button class="plain" id="save">
+                  <svg><use href="#i-download"></use></svg>Save PNG
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="timeline">
+          <div class="row">
+            <div class="group">
+              <h2>
+                <svg><use href="#i-waves"></use></svg>Denoising
+              </h2>
+              <span id="phase" class="mono"></span>
+            </div>
+            <div class="controls">
+              <button id="tune" aria-haspopup="dialog" aria-label="Sampling settings" title="Sampling settings"><svg><use href="#i-setup"></use></svg><span>Sampling</span></button>
+              <button id="play">
+                <svg><use href="#i-play"></use></svg><span>Replay</span>
+              </button>
+            </div>
+          </div>
+          <div id="film" role="group" aria-label="Select a step or use the arrow keys"></div>
+          <div class="range-row">
+            <input id="progress" type="range" aria-label="Denoising step" min="0" max="8" step="1" value="8">
+          </div>
+        </section>
+      </div>
+      <details class="card weights" id="weights">
+        <summary>
+          <span class="title"><svg><use href="#i-weights"></use></svg>Weights</span>
+          <span class="badge" id="weightBadge">1,024 B</span>
+          <code id="textPreview" aria-hidden="true"></code>
+          <svg class="chevron"><use href="#i-next"></use></svg>
+        </summary>
+        <div id="weightBody">
+          <div class="row exchange">
+            <span id="weightStatus" role="status">Using weights.txt</span>
+            <div class="actions">
+              <button id="resetWeights" class="plain" hidden>Restore default</button>
+              <button id="loadWeights" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"></path></svg>Load weights
+              </button>
+            </div>
+          </div>
+          <div id="sideBySide" class="row" hidden>
+            <div>
+              <h3>Same seed, new weights</h3>
+              <p id="compareKey" class="caption"></p>
+              <p class="caption">The generator and Python code now use your weights. Reload to return to the original model.</p>
+            </div>
+            <figure><canvas id="before" width="32" height="32"></canvas><figcaption>Default</figcaption></figure>
+            <figure><canvas id="after" width="32" height="32"></canvas><figcaption>Yours</figcaption></figure>
+          </div>
+          <dialog id="replace" aria-labelledby="replaceTitle">
+            <div class="row">
+              <h2 id="replaceTitle">Load weights</h2>
+              <button class="close" aria-label="Close"><svg><use href="#i-close"></use></svg></button>
+            </div>
+            <p class="caption">
+              Use a 1,024-byte Y34 export (.bin or .txt).
+              Files stay in this tab. Loading a file preserves the class, seed and step.
+            </p>
+            <input type="file" id="modelFile" accept=".txt,.bin" hidden>
+            <button id="pickFile">Choose .bin or .txt</button>
+            <label for="pasted">Or paste the 1,024 characters</label>
+            <textarea id="pasted" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the contents of weights.txt"></textarea>
+            <p id="invalidWeights" role="alert" hidden></p>
+            <div class="row">
+              <span id="pasteSize" class="mono">0 / 1,024</span>
+              <button id="applyWeights" class="primary" disabled>Apply weights</button>
+            </div>
+          </dialog>
+
+          <div class="row weight-tools">
+            <div class="tabs" id="weightTabs">
+              <button aria-pressed="true" data-tab="text">ASCII text</button>
+              <button aria-pressed="false" data-tab="map">Byte map</button>
+            </div>
+
+            <div class="weight-actions">
+              <button id="copy">
+                <svg><use href="#i-copy"></use></svg>Copy text
+              </button>
+              <button id="saveText">
+                <svg><use href="#i-download"></use></svg>.txt
+              </button>
+              <button id="saveBin">
+                <svg><use href="#i-download"></use></svg>.bin
+              </button>
+            </div>
+          </div>
+          <div id="payloadPreview" class="codeview" tabindex="0" aria-label="1,024 ASCII characters. Scroll to read."></div>
+          <div id="byteMap" hidden="">
+            <div id="bytes" tabindex="0" role="slider" aria-label="Inspect bytes with arrow keys" aria-valuemin="0" aria-valuemax="1023" aria-valuenow="0"></div>
+            <div id="legend">
+              <span>Network</span><span>Class</span><span>Contours</span><span>Header</span>
+            </div>
+            <div id="inspection"></div>
+            <code id="byteDetail"></code>
+          </div>
+
+          <div class="hash"><span id="verified"></span> <code id="digest"></code></div>
+          <div id="detail">
+            <div class="row">
+              <h2>Inside the weights</h2>
+              <span id="location"></span>
+            </div>
+            <div id="budget" aria-label="Model storage by field">
+              <span class="shared"><i></i>Shared weights <b>261 B</b></span>
+              <span class="shapes"><i></i>Header <b>3 B</b></span>
+              <span class="colors"><i></i>Contours <b>550 B</b></span>
+              <span class="config"><i></i>Class weights <b>210 B</b></span>
+            </div>
+            <div id="segments" role="group" aria-label="Class records"></div>
+            <div class="detail-body">
+              <div class="fields">
+                <div class="row">
+                  <h3>Contour strength</h3>
+                  <span id="parts" class="mono"></span>
+                </div>
+                <div class="row shape-row">
+                  <input id="shape" type="range" min="0" max="100" step="5" value="100" aria-label="Contour strength for the comparison">
+                </div>
+                <p class="caption">
+                  Each class has three outlines with 12, 10 and 12 points. Move the slider to see how the denoiser uses the contours.
+                </p>
+                <button class="plain" id="restore">Restore 100%</button>
+              </div>
+              <div class="composition">
+                <div class="row">
+                  <h3>Same noise, different conditions</h3>
+                </div>
+                <div id="layers">
+                  <figure>
+                    <canvas id="initial" width="32" height="32"></canvas>
+                    <figcaption>Contours</figcaption>
+                  </figure>
+                  <figure>
+                    <canvas id="zero" width="32" height="32"></canvas>
+                    <figcaption>No contours</figcaption>
+                  </figure>
+                  <figure>
+                    <canvas id="once" width="32" height="32"></canvas>
+                    <figcaption>First estimate</figcaption>
+                  </figure>
+                  <figure>
+                    <canvas id="combined" width="32" height="32"></canvas>
+                    <figcaption id="strengthLabel">8 steps</figcaption>
+                  </figure>
+                </div>
+                <p class="caption">
+                  Only the last preview changes. The main image and Python export stay at full strength.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </details>
+      <section id="source" class="card source">
+        <div class="row">
+          <div class="group">
+            <h2><svg><use href="#i-code"></use></svg>Python source</h2>
+          </div>
+          <div class="actions">
+            <button class="plain" id="copyCode" aria-label="Copy full Python script">
+              <svg><use href="#i-copy"></use></svg><span>Copy all</span>
+            </button>
+            <button class="plain" id="saveCode" aria-label="Download diffusion.py">
+              <svg><use href="#i-download"></use></svg><span>Download .py</span>
+            </button>
+          </div>
+        </div>
+        <div class="run-note"><span id="sizeHint"></span><code>pip install numpy</code><code>python diffusion.py</code></div>
+        <pre id="editor" tabindex="0" aria-label="Complete Python script"></pre>
+        <div class="row source-footer">
+          <span id="sourceHint"></span>
+          <button class="plain" id="expandCode" aria-controls="editor" aria-expanded="false">
+            Show weights
+          </button>
+        </div>
+      </section>
+      <footer>
+        <span><a href="https://fayo.ai/" target="_blank" rel="noopener noreferrer">fayo.ai</a>
+          / <a href="https://github.com/oceanhao/1kdif" target="_blank" rel="noopener noreferrer">GitHub</a><span id="scoresWrap" hidden>
+          / <button id="scores" class="plain">Evaluation</button></span></span>
+        <span>Inspired by
+          <a href="https://github.com/Adamdad/curve398_latent_diffusion" target="_blank" rel="noopener noreferrer">Curve398</a>
+          · Trained with
+          <a href="https://www.cs.toronto.edu/~kriz/cifar.html" target="_blank" rel="noopener noreferrer">CIFAR-10</a></span>
+      </footer>
+    </main>
+
+    <dialog id="sampling" aria-labelledby="samplingTitle">
+      <div class="row">
+        <h2 id="samplingTitle">Sampling</h2>
+        <button class="close" aria-label="Close"><svg><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="row subhead"><h3>View</h3><span id="previewKey" class="mono"></span></div>
+      <div id="views" role="group" aria-label="View">
+        <button data-view="0" aria-pressed="true"><canvas width="32" height="32"></canvas>Auto</button>
+        <button data-view="-1" aria-pressed="false"><canvas width="32" height="32"></canvas>Side</button>
+        <button data-view="1" aria-pressed="false"><canvas width="32" height="32"></canvas>Front</button>
+        <button data-view="2" aria-pressed="false"><canvas width="32" height="32"></canvas>Alt</button>
+      </div>
+      <h3 class="subhead">Denoising steps</h3>
+      <div id="counts" role="group" aria-label="Denoising steps">
+        <button aria-pressed="true">8</button><button>16</button><button>32</button><button>64</button>
+      </div>
+      <div class="row subhead">
+        <label for="eta">Extra noise</label>
+        <output class="mono" id="etaValue" for="eta">0%</output>
+      </div>
+      <input id="eta" type="range" min="0" max="100" value="0">
+      <p class="caption">Auto lets the noise choose a view. Extra noise can change that choice or add grain. A fixed seed reproduces every step.</p>
+      <div class="row">
+        <button id="defaults" class="plain">Reset to defaults</button>
+        <button id="apply" class="primary">Apply</button>
+      </div>
+    </dialog>
+
+    <dialog id="contactSheet" aria-labelledby="compareTitle">
+      <div class="row">
+        <h2 id="compareTitle">Compare seeds</h2>
+        <button class="close" aria-label="Close">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <p class="caption">16 consecutive seeds with the current settings. Choose an image to replay it or copy its Python code.</p>
+      <div id="neighbors" role="group" aria-label="Generated samples"></div>
+      <div class="row">
+        <button id="prevBatch">Previous 16</button>
+        <button id="nextBatch">Next 16</button>
+      </div>
+    </dialog>
+    <dialog id="about" aria-labelledby="aboutTitle">
+      <div class="row">
+        <h2 id="aboutTitle">How it works</h2>
+        <button class="close" aria-label="Close">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="guide">
+        <h3>One third of an image</h3>
+        <p>One raw 32 × 32 RGB image takes 3,072 bytes. The checkpoint for all ten
+          classes takes <b>1,024 bytes</b>. The Python sampler adds 4,992 bytes of
+          source code. The page, runtime and libraries are separate.</p>
+        <h3>What is in the string?</h3>
+        <p>The 1,024 ASCII characters contain 471 bytes of learned weights, 550 bytes of
+          contour coordinates and a three-byte Y34 header. Each character holds six bits.
+          Packing the symbols together would take 768 bytes.</p>
+        <h3>Where does the shape come from?</h3>
+        <p>Each class starts with three hand-drawn sketches. Training adjusts individual points. Two sketches have 12 points each. The front
+          view mirrors ten points. These guide the pose and place details like wheels and
+          eyes. In <b>Weights</b>, turn the contours down to test what the network
+          can do without them.</p>
+        <h3>What changes with the seed?</h3>
+        <p>Each seed gives 3,072 Gaussian values. Each class reads a different mix of
+          them to choose a view, alter the silhouette and vary the lighting. At every
+          step, a 240-parameter network predicts RGB using the noisy pixels, nearby
+          colors, class features, contours and noise level. It shares those weights
+          across all pixels and all ten classes.</p>
+        <h3>Does more noise help?</h3>
+        <p>Try <b>Sampling</b> to change the view, number of steps or noise added
+          during sampling. Extra noise can change the view, but can also blur edges
+          or add grain. Compare consecutive seeds to see how often poses repeat.</p>
+        <h3>How was it trained?</h3>
+        <p>Training uses real CIFAR-10 images, synthetic guides, a larger CIFAR-10
+          denoiser, a patch discriminator, ResNet-18 and a DINOv3 training probe. The <a href="index.html">vector edition</a> has a separate evaluation. The browser
+          needs no training images or teacher network.</p>
+        <h3>Try your own weights</h3>
+        <p>Choose <b>Weights → Load weights</b> and select a matching Y34 .bin or .txt file.
+          Your seed stays fixed. The previews and Python code update together.
+          To publish an update, replace <code>weights.txt</code> next to <code>neural.html</code> and reload.</p>
+
+        <h3>How can I reproduce a frame?</h3>
+        <p>
+          Run <code>pip install numpy</code> once.
+          Choose <b>Copy all</b> and save as <code>diffusion.py</code>, or download it.
+          Run <code>python diffusion.py</code> to verify the selected frame and save
+          <code>sample.png</code>. The file includes the weights, class, seed and step.
+        </p>
+      </div>
+    </dialog>
+    <dialog id="results" aria-labelledby="scoreTitle">
+      <div class="row">
+        <h2 id="scoreTitle">Class recognition</h2>
+        <button class="close" aria-label="Close">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      
+    </dialog>
+    <dialog id="magnify" aria-labelledby="zoomTitle">
+      <div class="row">
+        <h2 id="zoomTitle">Pixel inspector</h2>
+        <button class="close" aria-label="Close">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="big-view"><canvas id="big" width="32" height="32"></canvas></div>
+      <div class="row">
+        <span id="pixel" class="mono">Hover to inspect RGB</span><button id="largeSave">
+          <svg><use href="#i-download"></use></svg>Save 1,024 px
+        </button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <dialog id="openDefault" aria-labelledby="defaultTitle" aria-describedby="defaultMessage">
+      <h2 id="defaultTitle">Open weights.txt</h2>
+      <p class="caption" role="status" id="defaultMessage">Choose the weights.txt file next to neural.html to run the model offline.</p>
+      <input id="defaultFile" type="file" accept=".txt" hidden>
+      <button class="primary" id="chooseDefault">Choose weights.txt</button>
+    </dialog>
+    <script id="data" data-format="neural" type="text/plain" data-name="weights" data-source="weights.txt"></script>
+    <!--
+Compatibility references for the random sampler and integer drawing routines
+
+NumPy 2.1.2 · https://github.com/numpy/numpy
+Copyright (c) 2005-2024, NumPy Developers.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+       copyright notice, this list of conditions and the following
+       disclaimer in the documentation and/or other materials provided
+       with the distribution.
+
+    * Neither the name of the NumPy Developers nor the names of any
+       contributors may be used to endorse or promote products derived
+       from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Pillow 11.0.0 · https://github.com/python-pillow/Pillow
+The Python Imaging Library (PIL) is
+
+    Copyright © 1997-2011 by Secret Labs AB
+    Copyright © 1995-2011 by Fredrik Lundh and contributors
+
+Pillow is the friendly PIL fork. It is
+
+    Copyright © 2010-2024 by Jeffrey A. Clark and contributors
+
+Like PIL, Pillow is licensed under the open source HPND License:
+
+By obtaining, using, and/or copying this software and/or its associated
+documentation, you agree that you have read, understood, and will comply
+with the following terms and conditions:
+
+Permission to use, copy, modify and distribute this software and its
+documentation for any purpose and without fee is hereby granted,
+provided that the above copyright notice appears in all copies, and that
+both that copyright notice and this permission notice appear in supporting
+documentation, and that the name of Secret Labs AB or the author not be
+used in advertising or publicity pertaining to distribution of the software
+without specific, written prior permission.
+
+SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS
+SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS.
+IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR BE LIABLE FOR ANY SPECIAL,
+INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE
+OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+
+-->
+<script type="text/plain" id="python-template">import struct, zlib, numpy as np  # pip install numpy
+WEIGHTS = "__BINARY__"
+LABEL, SEED, STEP = 3, 42, 8
+STEPS, ETA, VIEW = 8, 0, 0
+ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+def unpack(label):
+    q = np.array([ALPHABET.index(c) for c in WEIGHTS[3:]])
+    row = q[:760].reshape(10,76)[label]
+    bits = (row[:55,None] >> np.arange(5,-1,-1) & 1).ravel()
+    w = (np.stack(divmod(row[55:],8), axis=1).ravel()-4)/3
+    net = np.split((q[760:]-32)/16, [136,144,208,216,240,252])
+    return bits, w, net
+
+def contours(bits, width):
+    q = bits.reshape(-1,width) @ (1 << np.arange(width-1,-1,-1))
+    starts = np.flatnonzero(tag := q >> (width-2))
+    ends = np.r_[starts[1:],len(q)] - 1
+    x = ((q>>4 & (15 if width==10 else 7))*(2 if width==10 else 15/7)+.5)[:,None,None]
+    y = (2*(q & 15)+.5)[:,None,None]
+    (nxt := np.arange(1,len(q)+1))[ends] = starts
+    u, v = x[nxt]-x, y[nxt]-y
+    dx, dy = np.arange(32)-x, np.arange(32)[:,None]-y
+    t = ((u*dx+v*dy)/(u*u+v*v+1e-12)).clip(0,1)
+    dist = np.minimum.reduceat(np.hypot(dx-u*t, dy-v*t), starts)
+    cross = ((dy>=0)!=(dy>=v)) & (dx < dy*u/(v+1e-12))
+    inside = np.logical_xor.reduceat(cross, starts)
+    radius = np.choose((ends-starts).clip(0,2), [1.52,.94,.24])
+    mask = (.5+radius[:,None,None]+np.where(inside,dist,-dist)).clip(0,1)
+    return np.dstack([mask[tag[starts]==k].max(0,initial=0) for k in (1,2,3)])
+
+def condition(bits, w, z, net, noise):
+    axis, k = (np.arange(32)-15.5)/16, np.arange(7)
+    basis = np.cos((axis[:,None]+1)*k*np.pi/2)/(1+k)**.6
+    local = np.einsum("ia,jb,abc->ijc", basis[:,:6], basis[:,:6], noise[:6,:6])
+    h, v = (basis @ w[:28].reshape(4,7).T).reshape(32,2,2).transpose(1,0,2)
+    h, v = h[None], v[:,None]
+    side, half = contours(bits[:120],10), contours(bits[120:210],9)
+    f = np.dstack([h*v*(1+np.tanh(w[40]*z[7:9])), h+v, side, np.maximum(half,half[:,::-1]), contours(bits[210:],10)])
+    (sx,sy,dx,dy), (rx,ry,m,n) = z[[0,1,2,10,11,12]].reshape(2,3) @ net[5].reshape(3,4)/4
+    x = (axis*(1+sx)+dx+(rx*axis+.5*m*(1-axis**2))[:,None])*np.sign(z[3])
+    y = axis[:,None]*(1+sy)+dy+ry*axis+.5*n*(1-axis**2)
+    flow = 0.18*local @ net[5].reshape(3,4)[:,2:] / 4
+    flow += 0.082*np.tanh((h+v)*z[7:9])
+    x, y = ((np.dstack([x,y])+flow)*16+15.5).clip(0,31).transpose(2,0,1)
+    i, j = x.astype(int), y.astype(int)
+    r, t = np.minimum(i+1,31), np.minimum(j+1,31)
+    def mix(a,b,p): return a+(b-a)*(p%1)[...,None]
+    f = mix(mix(f[j,i],f[j,r],x), mix(f[t,i],f[t,r],x), y)
+    ripple, colors = local-noise[0,0], net[6].reshape(3,3)/2
+    f[...,:4] += 0.26*np.dstack([ripple,ripple.mean(2)])
+    style = w[28:31]+z[4:7]@colors+0.41*((light:=local@colors)+light.mean(2,keepdims=True))/2
+    tint = w[31:40].reshape(3,3)*(1+np.tanh(w[41]*z[10]))
+    tint[0] += 1.25*z[9:12]@colors
+    return [np.dstack([f[...,:4],g,style+g@tint]) for g in np.split(f[...,4:],3,axis=2)]
+
+def denoise(x, s, fields, net):
+    w, b, v, c, out = net[:5]
+    h = (x-(mean:=0.62*fields[...,7:]))/np.sqrt(1+s*s)
+    pad = np.pad(h, ((1,1),(1,1),(0,0)), mode="edge")
+    local = np.lib.stride_tricks.sliding_window_view(pad,(3,3),(0,1)) @ [1,2,1] @ [1,2,1] / 16
+    h = (h+local)/2
+    inp = np.dstack([fields, h, local, np.full((32,32),(s-1)/(s+1))])
+    r = np.tanh(inp @ w.reshape(8,17).T + b)
+    r += np.tanh(r @ v.reshape(8,8).T + c)
+    return mean+(h+s*(r @ out.reshape(3,8).T))/np.sqrt(1+s*s)
+
+def generate(label=LABEL,seed=SEED,step=STEP,steps=STEPS,eta=ETA,view=VIEW):
+    rng = np.random.Generator(np.random.PCG64(seed))
+    def normal():
+        u, v = rng.random((2,32,32,3))
+        return np.sqrt(-2*np.log1p(-u))*np.cos(2*np.pi*v)
+    bits,w,net = unpack(label)
+    r = np.r_[1,w[:15]]
+    def pool(a): return r @ a.reshape(16,12,16).sum(1)/np.sqrt(12*(r@r))
+    z = pool(x := normal())
+    fields = condition(bits,w,z,net,x)
+    x,p,sigma = 16*x, 16*z[13:], np.r_[np.exp2(np.linspace(4,-3,steps)),0.]
+    for s,t in zip(sigma[:step],sigma[1:]):
+        q = np.exp(4*(p-p.max())/(s*s))
+        pose = np.eye(3)[max(0,view)] if view else q/q.sum()
+        clean = denoise(x,s,np.tensordot(pose,fields,1),net)
+        up = eta*t*np.sqrt(1-(t/s)**2)
+        carry = np.sqrt(max(0,t*t-up*up))/s
+        e = up*normal() if up else np.zeros_like(x)
+        x = clean+(x-clean)*carry+e
+        p = 4*pose+(p-4*pose)*carry+pool(e)[13:]
+    return (128+64*x/np.sqrt(1+sigma[step]**2)).clip(0,255).round().astype("uint8")
+
+def png(rgb):
+    def chunk(tag,data):
+        return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data))
+    head = struct.pack(">IIBBBBB",32,32,8,2,0,0,0)
+    rows = b"".join(b"\0"+row.tobytes() for row in rgb)
+    return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",head)+chunk(b"IDAT",zlib.compress(rows,0))+chunk(b"IEND",b"")
+
+if __name__=="__main__":
+    rgb = generate()
+    assert zlib.crc32(rgb)==0x00000000 or (LABEL,SEED,STEP,STEPS,ETA,VIEW)!=(3, 42, 8, 8, 0, 0)
+    with open("sample.png","wb") as file: file.write(png(rgb))</script>
+<script id="js-pcg">
+// SeedSequence and PCG64 share a stream with NumPy.
+const PCG = (() => {
+  // Expand a nonnegative integer seed into four 64-bit SeedSequence words.
+  function expand(seed) {
+    const fold = (v) => (v ^ (v >>> 16)) >>> 0;
+    let h = 0x43b0d7e5;
+    function hash(v, factor = 0x931e8875) {
+      v ^= h;
+      h = Math.imul(h, factor);
+      return fold(Math.imul(v, h));
+    }
+    const pool = [seed >>> 0, Math.floor(seed / 2 ** 32), 0, 0].map((n) => hash(n));
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) {
+        if (i !== j)
+          pool[j] = fold(
+            Math.imul(0xca01f9dd, pool[j]) - Math.imul(0x4973f715, hash(pool[i])),
+          );
+      }
+    h = 0x8b51f9dd;
+    const words = Array.from({ length: 8 }, (_, i) =>
+      BigInt(hash(pool[i & 3], 0x58f38ded)),
+    );
+    return [0, 2, 4, 6].map((i) => words[i] | (words[i + 1] << 32n));
+  }
+
+  // PCG XSL RR 128/64 emits the low 32 bits first.
+  function pcg(seed) {
+    if (!Number.isSafeInteger(seed) || seed < 0) throw Error("Invalid seed.");
+    const [a, b, c, d] = expand(seed);
+    const increment = BigInt.asUintN(128, (((c << 64n) | d) << 1n) | 1n);
+    const step = (state) =>
+      BigInt.asUintN(128, state * 47026247687942121848144207491837523525n + increment);
+    let state = step(((a << 64n) | b) + increment),
+      high = null;
+    return () => {
+      if (high !== null) {
+        const out = high;
+        high = null;
+        return out;
+      }
+      state = step(state);
+      const rot = state >> 122n;
+      const bits = BigInt.asUintN(64, state ^ (state >> 64n));
+      const word = (bits >> rot) | (bits << (64n - rot));
+      high = Number(BigInt.asUintN(32, word >> 32n));
+      return Number(BigInt.asUintN(32, word));
+    };
+  }
+
+  return { create: pcg };
+})();
+</script>
+<script id="js-neural">
+// Six payload bits per character. Every coefficient comes from the supplied string.
+const Codec = (() => {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  function decode(text) {
+    if (text.length !== 1024 || !text.startsWith("Y34") || !/^[A-Za-z0-9_-]+$/.test(text))
+      throw Error("Invalid model");
+    return Uint8Array.from(text, (c) => alphabet.indexOf(c));
+  }
+  function encode(raw) {
+    if (raw.length !== 1024 || raw.some((k) => k > 63))
+      throw Error("Invalid six-bit symbol");
+    return Array.from(raw, (k) => alphabet[k]).join("");
+  }
+  return { decode, encode };
+})();
+
+const Engine = (() => {
+  const steps = [16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 0];
+  const names = "airplane automobile bird cat deer dog frog horse ship truck".split(" ");
+  const settings = { count: 8, eta: 0, view: 0 };
+  function configure(count, eta, view) {
+    if (
+      ![8, 16, 32, 64].includes(count) ||
+      !(eta >= 0 && eta <= 1) ||
+      ![-1, 0, 1, 2].includes(view)
+    )
+      throw RangeError("Invalid sampling settings");
+    Object.assign(settings, { count, eta, view });
+    steps.length = 0;
+    for (let i = 0; i < count; i++) steps.push(2 ** (4 - (7 * i) / (count - 1)));
+    steps.push(0);
+  }
+  function points(symbols, width) {
+    let bits = 0,
+      count = 0;
+    const values = [];
+    for (const value of symbols) {
+      bits = (bits << 6) | value;
+      count += 6;
+      if (count >= width) {
+        count -= width;
+        const q = (bits >>> count) & ((1 << width) - 1);
+        const x = width === 10 ? 2 * ((q >>> 4) & 15) : ((q >>> 4) & 7) * (15 / 7);
+        values.push([q >>> (width - 2), x + 0.5, 2 * (q & 15) + 0.5]);
+      }
+    }
+    if (!values[0][0]) throw Error("Missing contour start");
+    return values;
+  }
+  function contours(vertices) {
+    const fields = new Float64Array(3072);
+    for (let first = 0, end; first < vertices.length; first = end) {
+      end = first + 1;
+      while (end < vertices.length && !vertices[end][0]) end++;
+      const channel = vertices[first][0] - 1;
+      const radius = [1.52, 0.94, 0.24][Math.min(2, end - first - 1)];
+      for (let i = 0; i < 1024; ++i) {
+        let inside = false,
+          dist = Infinity;
+        for (let k = first; k < end; ++k) {
+          const [, x, y] = vertices[k],
+            next = vertices[k + 1 === end ? first : k + 1];
+          const u = next[1] - x,
+            v = next[2] - y;
+          const dx = (i & 31) - x,
+            dy = (i >> 5) - y;
+          const t = Math.max(0, Math.min(1, (u * dx + v * dy) / (u * u + v * v + 1e-12)));
+          dist = Math.min(dist, Math.hypot(dx - t * u, dy - t * v));
+          if (dy >= 0 !== dy >= v && dx < (dy * u) / (v + 1e-12)) inside = !inside;
+        }
+        const p = i * 3 + channel;
+        fields[p] = Math.max(
+          fields[p],
+          Math.min(1, 0.5 + radius + (inside ? dist : -dist)),
+        );
+      }
+    }
+    return fields;
+  }
+  function read(bytes) {
+    const net = Float64Array.from(
+      bytes.slice(763),
+      (v, i) => (v - 32) / (i < 240 ? 16 : i < 252 ? 64 : 32),
+    );
+    return names.map((name, label) => {
+      const start = 3 + label * 76;
+      const vertices = [
+        points(bytes.slice(start, start + 20), 10),
+        points(bytes.slice(start + 20, start + 35), 9),
+        points(bytes.slice(start + 35, start + 55), 10),
+      ];
+      const [a, b, c] = vertices.map(contours);
+      const marks = [
+        a,
+        b.map((x, i) => Math.max(x, b[(Math.floor(i / 3) ^ 31) * 3 + (i % 3)])),
+        c,
+      ];
+      const code = new Float64Array(42);
+      for (let i = 0; i < 21; i++) {
+        const value = bytes[start + 55 + i];
+        code[i * 2] = ((value >> 3) - 4) / 3;
+        code[i * 2 + 1] = ((value & 7) - 4) / 3;
+      }
+      return { name, label, start, end: start + 76, code, vertices, marks, net };
+    });
+  }
+  function validate(label, seed, step) {
+    if (!Number.isInteger(label) || label < 0 || label > 9)
+      throw RangeError("Invalid label");
+    if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295)
+      throw RangeError("Invalid seed");
+    if (!Number.isInteger(step) || step < 0 || step > settings.count)
+      throw RangeError("Invalid step");
+  }
+  // Every class has the same starting state for a given seed.
+  function noise(seed) {
+    return normal(PCG.create(seed));
+  }
+  function normal(next) {
+    function uniform() {
+      const lo = next(),
+        hi = next();
+      return (hi * 2097152 + (lo >>> 11)) / 9007199254740992;
+    }
+    const u = Float64Array.from({ length: 3072 }, uniform);
+    return u.map((q) => Math.sqrt(-2 * Math.log1p(-q)) * Math.cos(2 * Math.PI * uniform()));
+  }
+  // Project the noise and the Fourier coordinates once per trajectory.
+  function condition(code, marks, noise, net, hintStrength = 1) {
+    const r = [1, ...code.slice(0, 15)];
+    const norm = Math.sqrt(12 * r.reduce((a, v) => a + v * v, 0));
+    function pool(noise) {
+      const pooled = new Float64Array(16);
+      for (let block = 0; block < 16; block++) {
+        for (let c = 0; c < 16; c++) {
+          let q = 0;
+          for (let j = 0; j < 12; j++) q += noise[192 * block + 16 * j + c];
+          pooled[c] += q * r[block];
+        }
+      }
+      for (let i = 0; i < 16; i++) pooled[i] /= norm;
+      return pooled;
+    }
+    const z = pool(noise);
+    function projectNoise(start, offset, width) {
+      const out = new Float64Array(width);
+      for (let j = 0; j < width; j++)
+        for (let k = 0; k < 3; k++) out[j] += z[start + k] * net[offset + k * width + j];
+      return out;
+    }
+    const [sx, sy, dx, dy] = projectNoise(0, 240, 4);
+    const [rx, ry, m, n] = projectNoise(10, 240, 4);
+    const style = projectNoise(4, 252, 3);
+    const gain = [7, 8].map((j) => 1 + Math.tanh(code[40] * z[j]));
+    const chroma = 1 + Math.tanh(code[41] * z[10]);
+    const G = new Float64Array(32 * 6),
+      object = projectNoise(9, 252, 3);
+    const axes = new Float64Array(32 * 4);
+    for (let i = 0; i < 32; ++i) {
+      const u = (i - 15.5) / 16;
+      for (let k = 0; k < 7; ++k) {
+        const phi = Math.cos(((u + 1) * k * Math.PI) / 2) / (1 + k) ** 0.6;
+        if (k < 6) G[6 * i + k] = phi;
+        for (let j = 0; j < 4; ++j) axes[4 * i + j] += phi * code[7 * j + k];
+      }
+    }
+    const space = new Float64Array(1024 * 13);
+    for (let i = 0; i < 1024; ++i) {
+      for (let j = 0; j < 2; ++j) {
+        const h = axes[4 * (i & 31) + j],
+          v = axes[4 * (i >> 5) + 2 + j];
+        space[13 * i + j] = h * v * gain[j];
+        space[13 * i + 2 + j] = h + v;
+      }
+      for (let k = 0; k < 3; ++k)
+        for (let j = 0; j < 3; ++j)
+          space[13 * i + 4 + 3 * k + j] = marks[k][3 * i + j] * hintStrength;
+    }
+    // Separable cosine projection of a 6 by 6 window of the original noise.
+    const rowProjection = new Float64Array(32 * 6 * 3);
+    for (let y = 0; y < 32; y++)
+      for (let a = 0; a < 6; a++)
+        for (let q = 0; q < 18; q++)
+          rowProjection[18 * y + q] += G[y * 6 + a] * noise[96 * a + q];
+    const light = new Float64Array(3);
+    const output = [
+      new Float64Array(10240),
+      new Float64Array(10240),
+      new Float64Array(10240),
+    ];
+    const f = new Float64Array(13),
+      ripple = new Float64Array(4);
+    const mix = (a, b, t) => a + (b - a) * t;
+    const clip = (x) => Math.min(31, Math.max(0, x * 16 + 15.5));
+    for (let i = 0; i < 1024; ++i) {
+      const u = ((i & 31) - 15.5) / 16,
+        v = ((i >> 5) - 15.5) / 16;
+      let flowX = 0,
+        flowY = 0;
+      light.fill(0);
+      for (let c = 0; c < 3; c++) {
+        let local = 0;
+        for (let q = 0; q < 6; q++)
+          local += rowProjection[(i >> 5) * 18 + q * 3 + c] * G[(i & 31) * 6 + q];
+        ripple[c] = local - noise[c];
+        flowX += local * net[242 + 4 * c];
+        flowY += local * net[243 + 4 * c];
+        for (let j = 0; j < 3; j++) light[j] += local * net[252 + 3 * c + j];
+      }
+      ripple[3] = (ripple[0] + ripple[1] + ripple[2]) / 3;
+      const mean = (light[0] + light[1] + light[2]) / 3;
+      for (let j = 0; j < 3; j++) light[j] = (light[j] + mean) / 2;
+      flowX = 0.18 * flowX + 0.082 * Math.tanh(space[13 * i + 2] * z[7]);
+      flowY = 0.18 * flowY + 0.082 * Math.tanh(space[13 * i + 3] * z[8]);
+      const x = clip(
+        (u * (1 + sx) + dx + rx * v + 0.5 * m * (1 - v * v)) * Math.sign(z[3]) + flowX,
+      );
+      const y = clip(v * (1 + sy) + dy + ry * u + 0.5 * n * (1 - u * u) + flowY);
+      const x0 = Math.floor(x),
+        y0 = Math.floor(y),
+        x1 = Math.min(31, x0 + 1),
+        y1 = Math.min(31, y0 + 1);
+      for (let j = 0; j < 13; ++j) {
+        const a = mix(
+          space[13 * (32 * y0 + x0) + j],
+          space[13 * (32 * y0 + x1) + j],
+          x - x0,
+        );
+        const b = mix(
+          space[13 * (32 * y1 + x0) + j],
+          space[13 * (32 * y1 + x1) + j],
+          x - x0,
+        );
+        f[j] = mix(a, b, y - y0);
+      }
+      for (let mode = 0; mode < 3; mode++) {
+        const row = output[mode],
+          base = 10 * i,
+          offset = 4 + 3 * mode;
+        for (let j = 0; j < 4; j++) row[base + j] = f[j] + 0.26 * ripple[j];
+        for (let j = 0; j < 3; j++) {
+          row[base + 4 + j] = f[offset + j];
+          let tint = 0;
+          for (let k = 0; k < 3; k++) tint += f[offset + k] * code[31 + 3 * k + j];
+          row[base + 7 + j] =
+            code[28 + j] +
+            style[j] +
+            0.41 * light[j] +
+            chroma * tint +
+            1.25 * object[j] * f[offset];
+        }
+      }
+    }
+    return { a: output[0], b: output[1], c: output[2], pose: z.slice(13), pool };
+  }
+  function denoise(x, s, fields, net, blend) {
+    const p = 1 / Math.sqrt(1 + s * s),
+      center = new Float64Array(x.length);
+    for (let j = 0; j < x.length; j++) {
+      const k = 10 * Math.floor(j / 3) + 7 + (j % 3);
+      center[j] =
+        0.62 * (fields.a[k] * blend[0] + fields.b[k] * blend[1] + fields.c[k] * blend[2]);
+    }
+    const h = x.map((v, i) => p * (v - center[i]));
+    const clean = new Float64Array(3072);
+    const input = new Float64Array(17);
+    const a = new Float64Array(8),
+      b = new Float64Array(8);
+    input[16] = (s - 1) / (s + 1);
+    for (let i = 0; i < 1024; i++) {
+      const row = i >> 5,
+        col = i & 31,
+        start = 3 * i;
+      for (let j = 0; j < 10; j++) {
+        const k = 10 * i + j;
+        input[j] = fields.a[k] * blend[0] + fields.b[k] * blend[1] + fields.c[k] * blend[2];
+      }
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const y = Math.min(31, Math.max(0, row + dy));
+          for (let dx = -1; dx <= 1; dx++) {
+            const j = Math.min(31, Math.max(0, col + dx));
+            sum += (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1) * h[3 * (y * 32 + j) + c];
+          }
+        }
+        input[13 + c] = sum / 16;
+        input[10 + c] = 0.5 * (h[start + c] + input[13 + c]);
+      }
+      for (let k = 0; k < 8; k++) {
+        let v = net[136 + k];
+        for (let j = 0; j < 17; j++) v += net[17 * k + j] * input[j];
+        a[k] = Math.tanh(v);
+      }
+      for (let k = 0; k < 8; k++) {
+        let v = net[208 + k];
+        for (let j = 0; j < 8; j++) v += net[144 + 8 * k + j] * a[j];
+        b[k] = a[k] + Math.tanh(v);
+      }
+      for (let k = 0; k < 3; k++) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v += net[216 + 8 * k + j] * b[j];
+        clean[start + k] = center[start + k] + (input[10 + k] + s * v) * p;
+      }
+    }
+    return clean;
+  }
+  function pixels(x, sigma) {
+    const scale = 64 / Math.sqrt(1 + sigma * sigma);
+    return Uint8ClampedArray.from(x, (q) => 128 + scale * q);
+  }
+  function sample(
+    model,
+    seed,
+    step = settings.count,
+    strength = 1,
+    hintStrength = strength,
+  ) {
+    validate(model.label, seed, step);
+    const next = PCG.create(seed),
+      z = normal(next);
+    const cond = condition(
+      strength === 1 ? model.code : model.code.map((x) => x * strength),
+      model.marks,
+      z,
+      model.net,
+      hintStrength,
+    );
+    let x = z.map((e) => steps[0] * e),
+      p = cond.pose.map((v) => v * steps[0]);
+    const frames = [{ rgb: pixels(x, steps[0]) }];
+    for (let i = 0; i < step; i++) {
+      const s = steps[i],
+        t = steps[i + 1];
+      const top = Math.max(...p),
+        view = settings.view;
+      const q = p.map((v) => Math.exp((4 * (v - top)) / (s * s)));
+      const total = q[0] + q[1] + q[2];
+      const blend = q.map((v, k) => (view ? Number(k === Math.max(0, view)) : v / total));
+      const pose = [-1, 1, 2][blend.indexOf(Math.max(...blend))];
+      const clean = denoise(x, s, cond, model.net, blend);
+      const up = settings.eta * t * Math.sqrt(1 - (t / s) ** 2);
+      const carry = Math.sqrt(Math.max(0, t * t - up * up)) / s;
+      const extra = up ? normal(next) : null;
+      const shift = extra ? cond.pool(extra) : null;
+      p = p.map(
+        (v, j) =>
+          4 * blend[j] + (v - 4 * blend[j]) * carry + (extra ? up * shift[13 + j] : 0),
+      );
+      for (let k = 0; k < x.length; k++)
+        x[k] = clean[k] + (x[k] - clean[k]) * carry + (extra ? up * extra[k] : 0);
+      frames.push({ rgb: pixels(x, t), clean, pose });
+    }
+    return { frames, cond };
+  }
+  return {
+    steps,
+    settings,
+    configure,
+    names,
+    read,
+    validate,
+    noise,
+    condition,
+    denoise,
+    pixels,
+    sample,
+  };
+})();
+function createSampler(text) {
+  const bytes = Codec.decode(text);
+  const models = Engine.read(bytes);
+  function generate(label = 3, seed = 42, step = Engine.settings.count) {
+    Engine.validate(label, seed, step);
+    return Engine.sample(models[label], seed, step).frames[step].rgb;
+  }
+  return { bytes, models, generate };
+}
+</script>
+<script id="js-import">
+// Import data only. Never execute a checkpoint or send the file off the device.
+function weightControls({ $, stop, pause, replace, original }) {
+  const modal = $("replace"),
+    input = $("modelFile"),
+    paste = $("pasted");
+  const error = $("invalidWeights"),
+    apply = $("applyWeights");
+  let busy = false;
+  function count() {
+    const n = paste.value.trim().length;
+    $("pasteSize").textContent = n.toLocaleString("en-US") + " / 1,024";
+    apply.disabled = !n || busy;
+  }
+  async function load(read) {
+    if (busy) return;
+    busy = true;
+    $("pickFile").disabled = apply.disabled = true;
+    error.hidden = true;
+    try {
+      const next = await read();
+      Codec.decode(next);
+      await replace(next);
+      modal.close();
+    } catch (e) {
+      error.hidden = false;
+      error.textContent =
+        "Could not load weights. Select a compatible Y34 checkpoint with 1,024 bytes or paste the complete 1,024-character text export.";
+    } finally {
+      busy = false;
+      $("pickFile").disabled = false;
+      count();
+    }
+  }
+  $("loadWeights").onclick = () => {
+    stop();
+    pause();
+    paste.value = "";
+    error.hidden = true;
+    count();
+    modal.showModal();
+  };
+  $("resetWeights").onclick = () => replace(original);
+  $("pickFile").onclick = () => input.click();
+  paste.oninput = () => {
+    error.hidden = true;
+    count();
+  };
+  apply.onclick = () => load(() => paste.value.trim());
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    load(async () => {
+      if (file.size > 1026 || file.size < 1024) throw Error("Wrong size");
+      if (/\.bin$/i.test(file.name))
+        return Codec.encode(new Uint8Array(await file.arrayBuffer()));
+      if (!/\.txt$/i.test(file.name)) throw Error("Wrong format");
+      return (await file.text()).trim();
+    });
+  };
+}
+</script>
+<script id="js-png">
+// The 32 × 32 export uses the same PNG layout as diffusion.py.
+const PNG = (() => {
+  function crc32(bytes) {
+    let crc = -1;
+    for (const b of bytes) {
+      crc ^= b;
+      for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    return ~crc >>> 0;
+  }
+  function encode(rgb) {
+    const be = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+    function chunk(name, data) {
+      const bytes = [...new TextEncoder().encode(name), ...data];
+      return [...be(data.length), ...bytes, ...be(crc32(bytes))];
+    }
+    const rows = new Uint8Array(32 * 97);
+    for (let y = 0; y < 32; y++) rows.set(rgb.subarray(96 * y, 96 * y + 96), 97 * y + 1);
+    let a = 1,
+      b = 0;
+    for (const byte of rows) {
+      a = (a + byte) % 65521;
+      b = (b + a) % 65521;
+    }
+    const n = rows.length;
+    const deflate = [
+      120,
+      1,
+      1,
+      n & 255,
+      n >>> 8,
+      255 - (n & 255),
+      255 - (n >>> 8),
+      ...rows,
+      ...be((b << 16) | a),
+    ];
+    return new Uint8Array([
+      137,
+      80,
+      78,
+      71,
+      13,
+      10,
+      26,
+      10,
+      ...chunk("IHDR", [...be(32), ...be(32), 8, 2, 0, 0, 0]),
+      ...chunk("IDAT", deflate),
+      ...chunk("IEND", []),
+    ]);
+  }
+  return { encode, crc32 };
+})();
+</script>
+<script id="js-source">
+// A single program drives highlighting, selection, copying and downloading.
+const Source = (() => {
+  const $ = (id) => document.getElementById(id);
+  const template = $("python-template").textContent;
+  const editor = $("editor");
+  const fold = $("expandCode");
+  const keywords = new Set(
+    "import from as in for if elif else while return def None True False and or not assert raise".split(
+      " ",
+    ),
+  );
+  const builtins = new Set(
+    "np io sys Path argparse struct Image ImageDraw zlib base64 bytes bytearray len map range int float zip enumerate open print sum abs str".split(
+      " ",
+    ),
+  );
+  let expanded = false,
+    source = "",
+    payload = "";
+  function highlight(line) {
+    const row = document.createElement("span");
+    row.className = "line";
+    const tokens =
+      line.match(/#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\w+|[^\w'"#]+|./g) || [];
+    for (const token of tokens) {
+      let kind = "";
+      if (token.startsWith("#")) kind = "comment";
+      else if (/^['"]/.test(token)) kind = "string";
+      else if (keywords.has(token)) kind = "keyword";
+      else if (builtins.has(token)) kind = "global";
+      else if (/^\d/.test(token)) kind = "number";
+      if (!kind) row.append(token);
+      else {
+        const span = document.createElement("span");
+        span.className = kind;
+        span.textContent = token;
+        row.append(span);
+      }
+    }
+    return row;
+  }
+  function render() {
+    const lines = source.split("\n");
+    const frag = document.createDocumentFragment();
+    for (const [i, line] of lines.entries()) {
+      const row = highlight(line);
+      row.dataset.number = i + 1;
+      if (!expanded && line.startsWith("WEIGHTS = ")) {
+        row.classList.add("folded");
+        row.dataset.fold = "▸ " + payload.length.toLocaleString("en-US") + " characters";
+        row.title = "Show weights";
+        row.onclick = (event) => {
+          if (event.clientX < row.getBoundingClientRect().right - 151) return;
+          window.getSelection().removeAllRanges();
+          fold.click();
+        };
+      }
+      if (i) frag.append("\n");
+      frag.append(row);
+    }
+    editor.classList.toggle("expanded", expanded);
+    editor.replaceChildren(frag);
+    $("sizeHint").textContent = lines.length + " lines · Full script";
+  }
+  function update(model, seed, step, rgb) {
+    const crc = PNG.crc32(rgb).toString(16).padStart(8, "0");
+    const settings = [model.label, seed, step].join(", ");
+    const { count, eta, view } = Engine.settings || {};
+    const options = [count, eta, view].join(", ");
+    source = template
+      .replace("STEPS, ETA, VIEW = 8, 0, 0", "STEPS, ETA, VIEW = " + options)
+      .replace("(3, 42, 8, 8, 0, 0)", "(" + settings + ", " + options + ")")
+      .replace("LABEL, SEED, STEP = 3, 42, 8", "LABEL, SEED, STEP = " + settings)
+      .replace("(3, 42, 8)", "(" + settings + ")")
+      .replace("0x00000000", "0x" + crc)
+      .replace("__BINARY__", () => payload);
+    render();
+  }
+  function setWeights(text) {
+    payload =
+      $("data").dataset.format === "neural"
+        ? text
+        : btoa(String.fromCharCode(...Codec.decode(text)));
+  }
+  function init({ save, copy, stop }) {
+    $("sourceHint").textContent =
+      "Copy all includes the weights. The script checks the selected frame and saves sample.png.";
+    fold.onclick = () => {
+      expanded = !expanded;
+      fold.textContent = expanded ? "Fold weights" : "Show weights";
+      fold.setAttribute("aria-expanded", String(expanded));
+      render();
+      if ($("source").getBoundingClientRect().top < 0)
+        $("source").scrollIntoView({ block: "start" });
+    };
+    editor.onpointerdown = stop;
+    editor.onkeydown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    };
+    $("saveCode").onclick = () => {
+      stop();
+      save("diffusion.py", new Blob([source], { type: "text/x-python" }));
+    };
+    $("copyCode").onclick = () => {
+      stop();
+      copy(source, "Full Python script copied");
+    };
+  }
+  return { init, update, setWeights };
+})();
+</script>
+<script id="js-neural-inspector">
+// Run ablations locally, separate from the selected frame and its Python export.
+function makeInspector({ $, paint, range, labels, stop, state }) {
+  let previous, queued;
+  function describe(m, v, i) {
+    if (i < 3) return ["shapes", "Header", "Format Y34"];
+    if (m) {
+      const offset = i - m.start;
+      if (offset < 55) {
+        const id = offset < 20 ? 0 : offset < 35 ? 1 : 2;
+        const name = ["Side", "Front", "Alt"][id];
+        const j = Math.floor(((offset - [0, 20, 35][id]) * 6) / (id === 1 ? 9 : 10));
+        const [kind, x, y] = m.vertices[id][j];
+        const details =
+          (kind ? "Start " + "ABC"[kind - 1] : "Continue") +
+          " · (" +
+          +x.toFixed(2) +
+          ", " +
+          y +
+          ")";
+        return ["colors", name + " point " + (j + 1), details];
+      }
+      const pair = [v >> 3, v & 7].map((q) => Number(((q - 4) / 3).toFixed(3)));
+      const name =
+        offset < 62 ? "X projection" : offset < 69 ? "Y projection" : "Appearance";
+      return ["config", name, "Pair " + (offset - 55) + " = (" + pair.join(", ") + ")"];
+    }
+    const k = i - 763;
+    const [start, layer, scale] = [
+      [252, "Style projection", 32],
+      [240, "Spatial projection", 64],
+      [216, "RGB prediction", 16],
+      [208, "Residual bias", 16],
+      [144, "Residual layer", 16],
+      [136, "Input bias", 16],
+      [0, "Input layer", 16],
+    ].find(([i]) => k >= i);
+    return ["shared", layer, "Weight " + (k - start) + " = " + (v - 32) / scale];
+  }
+  function pause() {
+    cancelAnimationFrame(queued);
+  }
+  function draw() {
+    const { model, run, seed } = state();
+    if (!run || !$("weights").open) return;
+    const n = run.frames.length - 1;
+    if (previous !== run) {
+      const fields =
+        run.frames[n].pose === 2
+          ? run.cond.c
+          : run.frames[n].pose === 1
+            ? run.cond.b
+            : run.cond.a;
+      const hints = Uint8ClampedArray.from({ length: 3072 }, (_, i) => {
+        const j = ((i / 3) | 0) * 10 + 4;
+        return 235 - 88 * fields[j] - 140 * fields[j + 1] + 62 * fields[j + 2];
+      });
+      paint($("initial"), hints);
+      paint($("zero"), Engine.sample(model, seed, n, 1, 0).frames[n].rgb);
+      paint($("once"), Engine.pixels(run.frames[1].clean, 0));
+      previous = run;
+    }
+    const amount = Number($("shape").value);
+    range($("shape"), amount);
+    $("parts").textContent = amount + "%";
+    $("shape").setAttribute("aria-valuetext", amount + " percent");
+    $("strengthLabel").textContent =
+      n + " steps" + (amount === 100 ? "" : " · " + amount + "%");
+    $("restore").disabled = amount === 100;
+    const result = amount === 100 ? run : Engine.sample(model, seed, n, 1, amount / 100);
+    paint($("combined"), result.frames[n].rgb);
+  }
+  function update() {
+    const { label, start, end } = state().model;
+    $("location").textContent =
+      labels[label] + " · " + (end - start) + " B · bytes " + start + "–" + (end - 1);
+    range($("shape"), 100);
+  }
+  $("shape").oninput = () => {
+    stop();
+    pause();
+    queued = requestAnimationFrame(draw);
+  };
+  $("restore").onclick = () => {
+    pause();
+    range($("shape"), 100);
+    draw();
+  };
+  return { pause, update, draw, describe };
+}
+</script>
+<script id="js-app">
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const all = (selector) => Array.from(document.querySelectorAll(selector));
+  const labels = [
+    "Plane",
+    "Car",
+    "Bird",
+    "Cat",
+    "Deer",
+    "Dog",
+    "Frog",
+    "Horse",
+    "Ship",
+    "Truck",
+  ];
+  const data = $("data");
+  let original = "",
+    text = "",
+    builtIn,
+    custom = false,
+    previous;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let raw,
+    records,
+    model,
+    run,
+    step,
+    seed,
+    cursor = 0,
+    playId,
+    toastId,
+    lastPreviewSeed;
+  const meta = [];
+  const count = () => Engine.steps.length - 1;
+  const stride = () => count() / 8;
+  const sigmaText = (i) => Number(Engine.steps[i].toFixed(3));
+  const configKey = () => {
+    if (!Engine.settings) return "";
+    const { count, eta, view } = Engine.settings;
+    return count === 8 && eta === 0 && !view
+      ? ""
+      : "/" + [count, Math.round(eta * 100), view].join("/");
+  };
+  const inspector = makeInspector({
+    $,
+    paint,
+    range,
+    icon,
+    element,
+    labels,
+    stop,
+    state: () => ({ model, run, step, seed }),
+  });
+  const hex = (n) => n.toString(16).padStart(2, "0").toUpperCase();
+  function element(tag, cls, content) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (content !== undefined) el.textContent = content;
+    return el;
+  }
+  function toast(message) {
+    const el = $("toast"),
+      parent = document.querySelector("dialog[open]") || document.body;
+    parent.append(el);
+    el.textContent = message;
+    el.className = "visible";
+    clearTimeout(toastId);
+    toastId = setTimeout(() => (el.className = ""), 2100);
+  }
+  function pressed(el, on) {
+    el.setAttribute("aria-pressed", String(on));
+  }
+  function icon(btn, id) {
+    $(btn)
+      .querySelector("use")
+      .setAttribute("href", "#i-" + id);
+  }
+  function range(el, value) {
+    el.value = value;
+    el.style.setProperty("--pct", (100 * value) / el.max + "%");
+  }
+  function paint(canvas, rgb, alpha) {
+    const ctx = canvas.getContext("2d");
+    const img = ctx.createImageData(canvas.width, canvas.height);
+    for (let i = 0; i < img.data.length / 4; i++) {
+      img.data[i * 4] = rgb[i * 3];
+      img.data[i * 4 + 1] = rgb[i * 3 + 1];
+      img.data[i * 4 + 2] = rgb[i * 3 + 2];
+      img.data[i * 4 + 3] = alpha ? alpha[i] * 255 : 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function thumb(btn, title, caption) {
+    const canvas = element("canvas");
+    canvas.width = canvas.height = 32;
+    canvas.setAttribute("aria-hidden", "true");
+    btn.title = title;
+    btn.setAttribute("aria-label", title);
+    btn.append(canvas, element("span", "", caption));
+    return canvas;
+  }
+  function makeSelectors() {
+    lastPreviewSeed = undefined;
+    for (const m of records) {
+      const label = labels[m.label],
+        select = element("button", "choice");
+      thumb(select, label + " · " + m.name, label);
+      select.onclick = () => renderSample(m.label, false);
+      $("classes").append(select);
+      const segment = element("button", "", label);
+      segment.append(element("span", "", m.end - m.start + " B"));
+      segment.title = label + " · bytes " + m.start + "–" + (m.end - 1);
+      segment.style.flexGrow = m.end - m.start;
+      segment.onclick = select.onclick;
+      $("segments").append(segment);
+    }
+    makeFilm();
+  }
+  function makeFilm() {
+    $("film").replaceChildren();
+    $("progress").max = count();
+    Engine.steps.forEach((sigma, i) => {
+      if (i % stride()) return;
+      if (i) $("film").append(element("i", "joint"));
+      const btn = element("button", "frame");
+      thumb(
+        btn,
+        (i ? "Step " + i : "Initial state") + " · σ = " + sigmaText(i),
+        i ? String(i).padStart(2, "0") : "Start",
+      );
+      btn.onclick = () => seek(i);
+      btn.onkeydown = (e) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        const v = {
+          ArrowLeft: i - stride(),
+          ArrowRight: i + stride(),
+          Home: 0,
+          End: count(),
+        }[e.key];
+        seek(Math.max(0, Math.min(count(), v)));
+        all(".frame")[step / stride()].focus();
+      };
+      $("film").append(btn);
+    });
+  }
+
+  function stop() {
+    clearInterval(playId);
+    playId = null;
+    icon("play", "play");
+    $("play").lastElementChild.textContent = step === count() ? "Replay" : "Play";
+  }
+  function show(i) {
+    step = i;
+    paint($("output"), run.frames[step].rgb);
+    range($("progress"), step);
+    Source.update(model, seed, step, run.frames[step].rgb);
+    $("phase").textContent = step + " / " + count() + "  ·  σ = " + sigmaText(i);
+    $("progress").setAttribute(
+      "aria-valuetext",
+      "Step " + step + ", sigma " + sigmaText(i),
+    );
+    all(".frame").forEach((btn, index) => pressed(btn, index * stride() === i));
+    if (!playId) $("play").lastElementChild.textContent = i === count() ? "Replay" : "Play";
+    $("output").setAttribute(
+      "aria-label",
+      labels[model.label] + ", seed " + seed + ", step " + step,
+    );
+    if ($("weights").open) inspectWeights();
+  }
+  function inspectWeights() {
+    inspector.draw();
+    if (!custom) return;
+    if (!previous || previous.label !== model.label || previous.seed !== seed) {
+      previous = {
+        label: model.label,
+        seed,
+        frames: Engine.sample(builtIn.models[model.label], seed).frames,
+      };
+    }
+    paint($("before"), previous.frames[step].rgb);
+    paint($("after"), run.frames[step].rgb);
+    $("compareKey").textContent = labels[model.label] + " · " + seed + " · Step " + step;
+  }
+  function seek(i) {
+    stop();
+    inspector.pause();
+    show(i);
+  }
+  function play(ms, restart) {
+    if (playId) {
+      stop();
+      return;
+    }
+    inspector.pause();
+    if (restart || step === count()) show(0);
+    icon("play", "pause");
+    $("play").lastElementChild.textContent = "Pause";
+    playId = setInterval(
+      () => {
+        show(step + 1);
+        if (step === count()) stop();
+      },
+      Math.max(23, ms / stride()),
+    );
+  }
+  function checkedSeed() {
+    const input = $("seed");
+    if (!/^\d{1,10}$/.test(input.value.trim()) || +input.value > 4294967295) {
+      input.setCustomValidity("Use a whole number from 0 to 4294967295.");
+      input.reportValidity();
+      return;
+    }
+    input.setCustomValidity("");
+    return Number(input.value);
+  }
+  function renderSample(label, animate = true) {
+    const next = checkedSeed();
+    if (next === undefined) return;
+    stop();
+    inspector.pause();
+    seed = next;
+    $("seed").value = seed;
+    model = records[label];
+    run = Engine.sample(model, seed);
+    $("outputLabel").replaceChildren(
+      element("b", "", labels[label]),
+      element("span", "mono", "Seed " + seed),
+    );
+    const viewName = Engine.settings
+      ? [" · Side", "", " · Front", " · Alt"][run.frames.at(-1).pose + 1]
+      : "";
+    $("classCode").textContent = "ID " + String(label).padStart(2, "0") + viewName;
+    all(".choice").forEach((btn, i) => {
+      pressed(btn, i === label);
+      if (lastPreviewSeed === seed) return;
+      const rgb = i === label ? run.frames[count()].rgb : window.generate(i, seed);
+      paint(btn.querySelector("canvas"), rgb);
+      btn.title = labels[i] + " · Seed " + seed;
+    });
+    lastPreviewSeed = seed;
+    all("#segments button").forEach((btn, i) => pressed(btn, i === label));
+    all(".frame canvas").forEach((canvas, i) =>
+      paint(canvas, run.frames[i * stride()].rgb),
+    );
+    inspector.update();
+    const { start, end } = model;
+    Array.from($("bytes").children).forEach((e, i) =>
+      e.classList.toggle("active", !meta[i][3] || (i >= start && i < end)),
+    );
+    inspect(start);
+    show(count());
+    if (animate && !reduced.matches) play(150, true);
+    else if (animate) toast("Generated · " + labels[label] + " · " + seed);
+  }
+  function randomize() {
+    const n = crypto.getRandomValues(new Uint32Array(1))[0];
+    $("seed").value = n;
+    renderSample(model.label);
+  }
+
+  function mapBytes() {
+    const grid = $("bytes");
+    raw.forEach((v, i) => {
+      const m = records.find((r) => i >= r.start && i < r.end);
+      const [field, name, detail] = inspector.describe(m, v, i);
+      meta[i] = [m ? labels[m.label] : "Shared", name, detail, m];
+      grid.append(element("i", field));
+    });
+    grid.onpointermove = (e) => {
+      const r = grid.getBoundingClientRect();
+      const col = Math.min(
+        63,
+        Math.max(0, Math.floor((64 * (e.clientX - r.left)) / r.width)),
+      );
+      const row = Math.min(
+        15,
+        Math.max(0, Math.floor((16 * (e.clientY - r.top)) / r.height)),
+      );
+      inspect(row * 64 + col);
+    };
+    grid.onpointerdown = grid.onpointermove;
+    grid.onkeydown = (e) => {
+      const shift = {
+        ArrowRight: 1,
+        ArrowLeft: -1,
+        ArrowUp: -64,
+        ArrowDown: 64,
+        Home: -1024,
+        End: 1024,
+      }[e.key];
+      if (shift !== undefined) {
+        e.preventDefault();
+        inspect(Math.max(0, Math.min(1023, cursor + shift)));
+      }
+    };
+  }
+  function inspect(i) {
+    const grid = $("bytes");
+    grid.children[cursor].classList.remove("hovered");
+    cursor = i;
+    grid.children[i].classList.add("hovered");
+    $("inspection").textContent =
+      "#" + i + " · 0x" + hex(raw[i]) + " · " + meta[i].slice(0, 2).join(" / ");
+    $("byteDetail").textContent = raw[i].toString(2).padStart(8, "0") + " · " + meta[i][2];
+    grid.setAttribute("aria-valuenow", i);
+    grid.setAttribute("aria-valuetext", $("inspection").textContent);
+  }
+  async function copy(value, message) {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const field = element("textarea", "clipboard");
+      field.value = value;
+      document.body.append(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) {
+        toast("Copy unavailable. Use Download instead.");
+        return;
+      }
+    }
+    toast(message);
+  }
+  function save(name, blob) {
+    const a = element("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  function saveImage(size) {
+    stop();
+    const name = [model.name, seed, "step" + step, size].join("-") + ".png";
+    if (size === 32) {
+      save(name, new Blob([PNG.encode(run.frames[step].rgb)], { type: "image/png" }));
+      return;
+    }
+    const canvas = element("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage($("output"), 0, 0, size, size);
+    canvas.toBlob((blob) => save(name, blob), "image/png");
+  }
+  let hosted = location.protocol === "https:" || location.protocol === "http:";
+  function applySettings(n, eta, view) {
+    if (!Engine.settings) return;
+    Engine.configure(n, eta, view);
+    previous = lastPreviewSeed = undefined;
+    $("tune").classList.toggle("changed", !!configKey());
+    $("tune").title =
+      "Sampling · " +
+      n +
+      " steps · " +
+      Math.round(eta * 100) +
+      "% extra noise · " +
+      ["Side", "Auto", "Front", "Alt"][view + 1];
+    makeFilm();
+  }
+  function samplingControls() {
+    const dialog = $("sampling"),
+      views = all("#views button"),
+      counts = all("#counts button");
+    let n, eta, view, pending;
+    // Preview without changing the active sampler, share link or Python code.
+    function preview() {
+      const before = { ...Engine.settings };
+      try {
+        for (const button of views) {
+          Engine.configure(n, eta, +button.dataset.view);
+          paint(button.querySelector("canvas"), window.generate(model.label, seed));
+        }
+      } finally {
+        Engine.configure(before.count, before.eta, before.view);
+      }
+    }
+    function update(refresh = true) {
+      counts.forEach((b) => pressed(b, +b.textContent === n));
+      views.forEach((b) => pressed(b, +b.dataset.view === view));
+      range($("eta"), Math.round(eta * 100));
+      $("etaValue").textContent = Math.round(eta * 100) + "%";
+      if (!refresh) return;
+      clearTimeout(pending);
+      pending = setTimeout(preview, 90);
+    }
+    $("tune").onclick = () => {
+      stop();
+      ({ count: n, eta, view } = Engine.settings);
+      $("previewKey").textContent = labels[model.label] + " · " + seed;
+      dialog.showModal();
+      update(false);
+      preview();
+    };
+    views.forEach(
+      (b) =>
+        (b.onclick = () => {
+          view = +b.dataset.view;
+          update(false);
+        }),
+    );
+    counts.forEach(
+      (b) =>
+        (b.onclick = () => {
+          n = +b.textContent;
+          update();
+        }),
+    );
+    $("eta").oninput = (e) => {
+      eta = +e.target.value / 100;
+      update();
+    };
+    $("defaults").onclick = () => {
+      n = 8;
+      eta = view = 0;
+      update();
+    };
+    $("apply").onclick = () => {
+      dialog.close();
+      clearTimeout(pending);
+      applySettings(n, eta, view);
+      $("seed").value = seed;
+      renderSample(model.label, false);
+    };
+    dialog.onclose = () => clearTimeout(pending);
+  }
+  function openFrame() {
+    const m =
+      /^#([a-z]+)\/(\d{1,10})(?:\/(\d{1,2})(?:\/(8|16|32|64)\/(\d{1,3})\/(-1|0|1|2))?)?$/.exec(
+        location.hash,
+      );
+    if (!m || Number(m[2]) > 4294967295 || (m[4] && !Engine.settings) || custom)
+      return false;
+    const n = +(m[4] || 8),
+      eta = +(m[5] || 0) / 100,
+      view = +(m[6] || 0);
+    if (+m[3] > n || eta > 1) return false;
+    const record = records.find((r) => r.name === m[1]);
+    if (!record) return false;
+    applySettings(n, eta, view);
+    $("seed").value = m[2];
+    renderSample(record.label, false);
+    seek(m[3] === undefined ? n : +m[3]);
+    return true;
+  }
+  // Render consecutive seeds on demand. Each thumbnail uses the public sampler.
+  function compareSeeds() {
+    const dialog = $("contactSheet");
+    const grid = $("neighbors");
+    let first, pending;
+    function fill(start) {
+      cancelAnimationFrame(pending);
+      first = start >>> 0;
+      grid.replaceChildren();
+      const label = model.label;
+      $("compareTitle").textContent = labels[label] + " · Compare seeds";
+      const queue = [];
+      for (let i = 0; i < 16; i++) {
+        const n = (first + i) >>> 0;
+        const button = element("button");
+        const tile = thumb(button, labels[label] + " · Seed " + n, n);
+        pressed(button, seed === n);
+        button.onclick = () => {
+          dialog.close();
+          $("seed").value = n;
+          renderSample(label, false);
+        };
+        grid.append(button);
+        queue.push(() =>
+          paint(tile, n === seed ? run.frames[count()].rgb : window.generate(label, n)),
+        );
+      }
+      function paintNext() {
+        if (!dialog.open || !queue.length) return;
+        const start = performance.now();
+        do {
+          queue.shift()();
+        } while (queue.length && performance.now() - start < 12);
+        if (queue.length) pending = requestAnimationFrame(paintNext);
+      }
+      pending = requestAnimationFrame(paintNext);
+    }
+    $("batch").onclick = () => {
+      const next = checkedSeed();
+      if (next === undefined) return;
+      stop();
+      inspector.pause();
+      dialog.showModal();
+      fill(next);
+    };
+    $("prevBatch").onclick = () => fill(first - 16);
+    $("nextBatch").onclick = () => fill(first + 16);
+    dialog.onclose = () => cancelAnimationFrame(pending);
+  }
+  function controls() {
+    compareSeeds();
+    if ($("tune")) samplingControls();
+    $("share").hidden = !hosted || custom;
+    $("share").onclick = () => {
+      stop();
+      const link =
+        location.origin +
+        location.pathname +
+        "#" +
+        model.name +
+        "/" +
+        seed +
+        "/" +
+        step +
+        configKey();
+      copy(link, "Frame link copied");
+    };
+    window.addEventListener("hashchange", () => {
+      if (openFrame()) window.scrollTo(0, 0);
+    });
+    $("run").onclick = () => renderSample(model.label);
+    $("seed").onkeydown = (e) => {
+      if (e.key === "Enter") renderSample(model.label);
+    };
+    $("seed").oninput = () => $("seed").setCustomValidity("");
+    $("dice").onclick = randomize;
+    $("progress").oninput = (e) => seek(+e.target.value);
+    $("play").onclick = () => play(520, false);
+    $("save").onclick = () => saveImage(32);
+    $("largeSave").onclick = () => saveImage(1024);
+    $("zoom").onclick = () => {
+      stop();
+      paint($("big"), run.frames[step].rgb);
+      $("zoomTitle").textContent = labels[model.label] + " · " + seed + " · Step " + step;
+      $("pixel").textContent = "Hover to inspect RGB";
+      $("magnify").showModal();
+    };
+    $("big").onpointermove = (e) => {
+      const r = $("big").getBoundingClientRect();
+      const loc = (t) => Math.max(0, Math.min(31, Math.floor(t * 32)));
+      const x = loc((e.clientX - r.left) / r.width),
+        y = loc((e.clientY - r.top) / r.height);
+      const p = (y * 32 + x) * 3;
+      $("pixel").textContent =
+        "(" + x + ", " + y + ")  RGB " + run.frames[step].rgb.slice(p, p + 3).join(" ");
+    };
+    $("copy").onclick = () => copy(text, "Copied 1,024 characters");
+    $("help").onclick = () => $("about").showModal();
+    $("scoresWrap").hidden = $("scores").hidden = !$("evaluation");
+    $("scores").onclick = () => $("results").showModal();
+    $("weights").ontoggle = () => {
+      if ($("weights").open) inspectWeights();
+      else inspector.pause();
+    };
+    all(".close").forEach((btn) => (btn.onclick = () => btn.closest("dialog").close()));
+    all("dialog").forEach((dlg) =>
+      dlg.addEventListener("click", (e) => {
+        const r = dlg.getBoundingClientRect();
+        if (
+          e.target === dlg &&
+          (e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom)
+        )
+          dlg.close();
+      }),
+    );
+    all("#weightTabs button").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          all("#weightTabs button").forEach((b) => pressed(b, b === btn));
+          $("payloadPreview").hidden = btn.dataset.tab !== "text";
+          $("byteMap").hidden = !$("payloadPreview").hidden;
+        }),
+    );
+    $("saveText").onclick = () =>
+      save(
+        data.dataset.source,
+        new Blob([text], { type: "text/plain" }),
+      );
+    $("saveBin").onclick = () =>
+      save(
+        (custom ? "custom" : data.dataset.name) + ".bin",
+        new Blob([raw], { type: "application/octet-stream" }),
+      );
+  }
+  async function install(next) {
+    const sampler = createSampler(next);
+    const imported = next !== original;
+    if (Codec.encode(sampler.bytes) !== next) throw Error("Invalid weight encoding");
+    let digest = "";
+    if (window.crypto?.subtle) {
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", sampler.bytes));
+      digest = Array.from(hash, hex).join("").toLowerCase();
+    }
+    if (!builtIn) builtIn = sampler;
+    text = next;
+    custom = imported;
+    raw = sampler.bytes;
+    records = sampler.models;
+    window.generate = sampler.generate;
+    $("verified").textContent = digest ? "Binary SHA-256" : "Y34 · 1,024 bytes";
+    $("digest").textContent = digest;
+    $("textPreview").textContent = text.slice(0, 120);
+    $("payloadPreview").textContent = text;
+    Source.setWeights(text);
+    if ($("loadWeights")) {
+      $("weightStatus").textContent = custom
+        ? "Using your weights"
+        : "Using weights.txt";
+      $("sideBySide").hidden = $("resetWeights").hidden = !custom;
+      $("weightBadge").textContent = custom ? "Custom · 1,024 B" : "1,024 B";
+    }
+    $("scoresWrap").hidden = $("scores").hidden = custom || !$("evaluation");
+    $("share").hidden = !hosted || custom;
+    for (const id of ["classes", "film", "bytes", "segments"]) $(id).replaceChildren();
+    meta.length = cursor = 0;
+    mapBytes();
+    makeSelectors();
+  }
+  async function replace(next) {
+    stop();
+    inspector.pause();
+    const current = { label: model.label, seed, step };
+    await install(next);
+    $("seed").value = current.seed;
+    renderSample(current.label, false);
+    seek(current.step);
+    toast(custom ? "Your weights are active" : "Default weights restored");
+  }
+  async function readDefault() {
+    const modal = $("openDefault"), file = $("defaultFile"), message = $("defaultMessage");
+    function validate(raw) {
+      const next = raw.trim();
+      createSampler(next); // Check the format and contour markers before accepting a file.
+      return next;
+    }
+    if (hosted) {
+      try {
+        const url = new URL(data.dataset.source, document.baseURI);
+        url.searchParams.set("v", Date.now());
+        const response = await fetch(url, { cache: "no-store", mode: "same-origin" });
+        if (!response.ok) throw Error("HTTP " + response.status);
+        return validate(await response.text());
+      } catch (err) {
+        hosted = false;
+        message.textContent = "Could not open weights.txt (" + err.message +
+          "). Choose a valid 1,024-character Y34 file or fix the file on the server and reload.";
+      }
+    }
+    return new Promise((resolve) => {
+      modal.oncancel = (e) => e.preventDefault();
+      $("chooseDefault").onclick = () => file.click();
+      file.onchange = async () => {
+        const selected = file.files[0];
+        if (!selected) return;
+        file.value = "";
+        try {
+          if (selected.size > 4096) throw Error("File too large");
+          const next = validate(await selected.text());
+          modal.close();
+          resolve(next);
+        } catch {
+          message.textContent = "Invalid weights. Choose a 1,024-character Y34 text export.";
+        }
+      };
+      modal.showModal();
+    });
+  }
+  async function start() {
+    original = data.textContent = await readDefault();
+    Source.init({ save, copy, stop });
+    await install(original);
+    if ($("loadWeights"))
+      weightControls({ $, stop, pause: inspector.pause, replace, original });
+    const theme = window.matchMedia("(prefers-color-scheme: dark)");
+    const useDark = (dark) => {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.querySelector('meta[name="theme-color"]').content = dark
+        ? "#0d1422"
+        : "#e8eef5";
+      icon("theme", dark ? "sun" : "moon");
+      $("theme").setAttribute("aria-label", dark ? "Use light mode" : "Use dark mode");
+    };
+    useDark(theme.matches);
+    $("theme").onclick = () => useDark(document.documentElement.dataset.theme !== "dark");
+    controls();
+    if (!openFrame()) {
+      // A fresh visit gets a time-mixed random 32-bit seed. Shared links retain their seed.
+      $("seed").value = ((Date.now() >>> 0) ^ crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
+      renderSample(3, false);
+    }
+  }
+  start().catch((err) => {
+    $("error").hidden = false;
+    $("error").textContent =
+      "Could not start. Open the complete HTML file in a modern browser. " + err.message;
+    console.error(err);
+  });
+})();
+</script>
+    </body></html>

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def embedded(name):
-    page = (ROOT.parent / "index.html").read_text(encoding="utf-8")
+    page = (ROOT.parent / "neural.html").read_text(encoding="utf-8")
     tag = f'<script id="js-{Path(name).stem}">\n'
     return page.split(tag, 1)[1].split("</script>", 1)[0].encode()
 

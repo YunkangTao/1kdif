@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def codec():
-    page = (Path(__file__).resolve().parents[2] / "vector.html").read_text(encoding="utf-8")
+    page = (Path(__file__).resolve().parents[2] / "index.html").read_text(encoding="utf-8")
     return page.split('<script id="js-codec">', 1)[1].split("</script>", 1)[0]
 
 
